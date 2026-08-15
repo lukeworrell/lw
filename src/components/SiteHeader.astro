@@ -44,7 +44,15 @@ const lastRest = lastName?.slice(1) ?? '';
   <a href="/" class="site-name" data-site-name aria-label={name}>
     <span aria-hidden="true">{firstInitial}</span><span class="site-name__reveal" aria-hidden="true">{firstRest}</span><span aria-hidden="true">{lastInitial}</span><span class="site-name__reveal" aria-hidden="true">{lastRest}</span>
   </a>
-  <nav class="site-nav" data-site-nav aria-label="Primary">
+  <!-- On mobile (see .site-nav's own media query) these same three links
+       ARE the "hamburger" — each one rendered as a short bar with its
+       text clipped away, the three stacked close together. Tapping any
+       of them (see the script below, mobile-gated so desktop's nav is
+       never intercepted) spreads them apart and reveals each one's own
+       text growing out of its bar, rather than opening a separate
+       dropdown panel. A second tap on an already-open link (or a plain
+       tap on desktop, always) navigates normally. -->
+  <nav class="site-nav" id="site-nav" data-site-nav aria-label="Primary">
     {
       links.map((link) => (
         <a href={link.href} aria-current={path === link.matchPath ? 'page' : undefined}>
@@ -54,6 +62,54 @@ const lastRest = lastName?.slice(1) ?? '';
     }
   </nav>
 </header>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-site-nav]');
+
+  function isMobile() {
+    return window.matchMedia('(max-width: 700px)').matches;
+  }
+
+  if (nav) {
+    const links = Array.from(nav.querySelectorAll('a'));
+
+    links.forEach((link) => {
+      link.addEventListener('click', (event) => {
+        if (!isMobile()) return; // desktop: always a normal, immediate navigation
+        if (!nav.classList.contains('is-menu-open')) {
+          // First tap opens it instead of navigating — the bars spread
+          // apart and reveal their labels; a second, deliberate tap on
+          // one (below, already open) is what actually navigates.
+          event.preventDefault();
+          nav.classList.add('is-menu-open');
+          return;
+        }
+
+        // "work" points at #first-project — already on the homepage,
+        // that's just an in-page scroll, not a real navigation, so it's
+        // handled directly rather than trusting the browser's own hash
+        // handling to never end up re-running this page's scripts (which
+        // would replay mobileIntro.ts's splash — that's only meant for a
+        // genuine fresh load, see its own comment).
+        if (link.getAttribute('href') === '/#first-project' && window.location.pathname === '/') {
+          event.preventDefault();
+          const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          document.getElementById('first-project')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+          nav.classList.remove('is-menu-open');
+        }
+      });
+    });
+
+    // A tap anywhere else closes it back to three bars — same
+    // "click outside to dismiss" pattern as the work page's slideshow
+    // and the frames lightbox.
+    document.addEventListener('click', (event) => {
+      if (!isMobile() || !nav.classList.contains('is-menu-open')) return;
+      if (nav.contains(event.target as Node)) return;
+      nav.classList.remove('is-menu-open');
+    });
+  }
+</script>
 
 <style>
   /* Thin white strip fixed to the top of the viewport for the entire
@@ -102,11 +158,13 @@ const lastRest = lastName?.slice(1) ?? '';
   /* Homepage only: band + nav start hidden (the fullscreen intro hero is
      covering them anyway) and fade in once introHero.ts marks the header
      .is-revealed — exactly when the intro image finishes landing on
-     Project 1. */
+     Project 1 (desktop), or when mobileIntro.ts's splash decoy actually
+     lands in the corner (mobile) — a beat softer than the default
+     "ease", so it reads as settling into place rather than snapping on. */
   .site-header[data-defer-reveal] .site-band,
   .site-header[data-defer-reveal] .site-nav {
     opacity: 0;
-    transition: opacity 0.4s ease;
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .site-header[data-defer-reveal] .site-nav {
@@ -155,13 +213,133 @@ const lastRest = lastName?.slice(1) ?? '';
     opacity: 1;
   }
 
-  /* Mobile only — same fixed name-left/nav-right layout, just a touch
-     tighter so both sides have breathing room on narrow phones (gutter
-     shrinks with viewport too, via --gutter's clamp). Desktop sizing
-     above this breakpoint is untouched. */
+  /* Mobile: the name stays collapsed to "LW" permanently (see
+     mobileIntro.ts, which handles the "Luke Worrell" -> "LW" motion
+     itself via a separate splash decoy on the homepage, landing exactly
+     here) — capping .site-name__reveal back to 0 even once .is-revealed
+     overrides the desktop rule that would otherwise expand it to the
+     full name.
+
+     The nav becomes the "hamburger" itself (see the script above) —
+     each link starts as a short 2px bar, the three stacked closely,
+     text clipped away. Tapping any of them spreads all three apart
+     (their `top` values) and reveals each one's own label growing out
+     of its own bar (width/height/color, delayed slightly so the spread
+     visibly happens first) — no separate icon and no dropdown panel. */
   @media (max-width: 700px) {
+    .site-header[data-defer-reveal].is-revealed .site-name__reveal {
+      max-width: 0;
+      opacity: 0;
+    }
+
+    /* Frames/about never carry data-defer-reveal at all (see BaseLayout),
+       so .site-name__reveal has none of the collapse-related properties
+       the rule above relies on (they're scoped to [data-defer-reveal])
+       — the full set is repeated here, just with no transition, since
+       there's no reveal animation to play on those pages. */
+    .site-header:not([data-defer-reveal]) .site-name__reveal {
+      display: inline-block;
+      max-width: 0;
+      overflow: hidden;
+      white-space: pre;
+      vertical-align: top;
+      opacity: 0;
+    }
+
     .site-nav {
-      gap: 0.85rem;
+      display: block;
+      position: fixed;
+      /* Roughly centers the closed three-bar stack (0/7px/14px, 2px
+         tall each) on the band, matching where a centered hamburger
+         icon would sit. Also the backing rectangle itself (see
+         background/padding below) — its own box grows to bound all
+         three links at once as it opens, rather than each link getting
+         its own separate patch, so the white behind them reads as one
+         connected shape instead of three floating chips. */
+      top: calc(var(--band-height) / 2 - 8px);
+      right: var(--gutter);
+      transform: none;
+      width: 1.5rem;
+      height: 16px;
+      padding: 0;
+      z-index: 50;
+      transition:
+        width 0.5s ease 0.3s,
+        height 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.3s ease 0.3s,
+        background-color 0.3s ease 0.3s;
+    }
+
+    .site-nav.is-menu-open {
+      /* Just enough left of "frames" (the longest of the three) plus its
+         own small padding — was 6rem, wider than any of the words
+         actually needed, leaving visible dead space on the left. */
+      width: 4.5rem;
+      height: 7.5rem;
+      padding: 0.5rem 0.6rem;
+      background: var(--color-bg);
+    }
+
+    .site-nav a {
+      position: absolute;
+      top: 0;
+      right: 0;
+      display: block;
+      width: 1.5rem;
+      height: 2px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-align: right;
+      color: transparent;
+      background: var(--color-fg);
+      text-transform: lowercase;
+      /* Spreading apart (top) starts immediately and takes longest, so
+         it visibly happens first; revealing each label (width/height/
+         color) is held back half a beat behind it — "lines pan apart,
+         then the words appear on them," not all at once. */
+      transition:
+        top 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.4s ease 0.3s,
+        height 0.3s ease 0.35s,
+        color 0.4s ease 0.35s,
+        background-color 0.3s ease 0.35s;
+    }
+
+    .site-nav a:nth-child(1) {
+      top: 0;
+    }
+
+    .site-nav a:nth-child(2) {
+      top: 7px;
+    }
+
+    .site-nav a:nth-child(3) {
+      top: 14px;
+    }
+
+    .site-nav.is-menu-open a {
+      width: auto;
+      height: auto;
+      right: 0;
+      color: var(--color-fg);
+      background: none;
+      border-bottom: 2px solid var(--color-fg);
+    }
+
+    .site-nav.is-menu-open a[aria-current='page'] {
+      text-decoration: none;
+    }
+
+    .site-nav.is-menu-open a:nth-child(1) {
+      top: 0.5rem;
+    }
+
+    .site-nav.is-menu-open a:nth-child(2) {
+      top: 3rem;
+    }
+
+    .site-nav.is-menu-open a:nth-child(3) {
+      top: 5.5rem;
     }
   }
 

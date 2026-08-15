@@ -1,14 +1,21 @@
-// Four independent behaviors, all scoped to the work feed:
-//  1. Each `[data-gallery]` (the inline row gallery and the fullscreen
-//     slideshow gallery are each one) tracks its own current image.
-//     Clicking the right half advances, the left half goes back. By
-//     default there's no looping — the prev/next hit zones disable
-//     themselves at the first/last image, which also removes their
-//     cursor. A gallery marked `data-loop` (every gallery, currently)
-//     wraps instead, and its zones are never disabled.
-//  2. Clicking a project's title opens its fullscreen slideshow dialog.
+// Five independent behaviors, all scoped to the work feed:
+//  1. Each `[data-gallery]` tracks its own current image. On desktop,
+//     clicking the right half advances, the left half goes back; a
+//     gallery marked `data-loop` wraps at the ends instead of stopping.
+//     On mobile, a project's inline gallery becomes a real native
+//     horizontal-scroll carousel instead (see its own CSS in
+//     ProjectEntry.astro) — frictionless touch scrolling drives it
+//     directly, with no scroll-snap: it glides exactly as far as the
+//     user drags and stops wherever they let go. A 'scroll' listener
+//     here just keeps setIndex's side effects (video, the gallery:index
+//     event) in sync with wherever the user roughly settles.
+//  2. Clicking a project's title (or, on mobile, tapping its image too)
+//     opens its fullscreen slideshow dialog on desktop; on mobile it
+//     instead centers that project in the viewport — see centerProject
+//     below — rather than opening anything, since the inline gallery
+//     itself is already the full interactive experience there.
 //  3. Any <video> in a slide plays (with sound — this only works because
-//     it's called synchronously from the click handler below, inside the
+//     it's called synchronously from a click handler, inside the
 //     user-gesture window browsers require for unmuted autoplay) when its
 //     frame becomes active, and stops (paused, rewound) the moment it
 //     doesn't. Generic — works for any project's video slide, not
@@ -18,6 +25,30 @@
 //     fullscreen dialog (clicking off, or Escape). Advancing to a
 //     different slide already stops it via #3; this covers the two ways
 //     of leaving that don't go through setIndex at all.
+//  5. On mobile the fullscreen slideshow itself is never opened (see #2),
+//     so its own tap-zone handling is moot there — left exactly as it is
+//     for desktop, where clicking its zones still works normally.
+
+function isMobile(): boolean {
+  return window.matchMedia('(max-width: 700px)').matches;
+}
+
+function isMobileCarousel(gallery: Element): boolean {
+  return isMobile() && gallery.closest('[data-slideshow]') === null;
+}
+
+// Scrolls the page so this gallery's project sits vertically centered in
+// the viewport — the mobile "tap to focus" affordance (see #2 above),
+// standing in for desktop's fullscreen dialog now that the inline
+// gallery itself already handles browsing that project's images.
+function centerProject(gallery: Element) {
+  const article = gallery.closest<HTMLElement>('[data-project]');
+  if (!article) return;
+  const rect = article.getBoundingClientRect();
+  const targetY = window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: Math.max(0, targetY), behavior: reduceMotion ? 'auto' : 'smooth' });
+}
 
 function pauseVideos(scope: ParentNode) {
   scope.querySelectorAll<HTMLVideoElement>('video').forEach((video) => {
@@ -54,7 +85,8 @@ function setIndex(gallery: Element, index: number, loop: boolean) {
 }
 
 document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
-  const loop = gallery.hasAttribute('data-loop');
+  const carousel = isMobileCarousel(gallery);
+  const loop = gallery.hasAttribute('data-loop') && !carousel;
   const frameCount = gallery.querySelectorAll('.gallery__frame').length;
   const activeIndex = Array.from(gallery.querySelectorAll('.gallery__frame')).findIndex((f) =>
     f.classList.contains('is-active'),
@@ -62,21 +94,61 @@ document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
   let current = activeIndex === -1 ? 0 : activeIndex;
   setIndex(gallery, current, loop);
 
-  gallery.querySelector('[data-gallery-prev]')?.addEventListener('click', () => {
-    if (current > 0) {
-      setIndex(gallery, (current -= 1), loop);
-    } else if (loop) {
-      setIndex(gallery, (current = frameCount - 1), loop);
-    }
-  });
+  if (carousel) {
+    // Each step is a full frame width plus the gap between frames (see
+    // this gallery's own CSS) — without adding the gap, this drifts more
+    // out of sync with the real slide boundaries the further you are
+    // into a gallery, since every gap before the current position adds
+    // up.
+    const gap = parseFloat(getComputedStyle(gallery).columnGap) || 0;
 
-  gallery.querySelector('[data-gallery-next]')?.addEventListener('click', () => {
-    if (current < frameCount - 1) {
-      setIndex(gallery, (current += 1), loop);
-    } else if (loop) {
-      setIndex(gallery, (current = 0), loop);
-    }
-  });
+    // Debounced rather than reacting to every scroll event — only where
+    // it actually comes to rest (there's no scroll-snap forcing it to a
+    // frame boundary — see this gallery's own CSS — so "rest" just means
+    // no scroll events for a beat) counts as a real position to sync to.
+    let settleTimer: ReturnType<typeof setTimeout> | undefined;
+    gallery.addEventListener(
+      'scroll',
+      () => {
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(() => {
+          const step = gallery.clientWidth + gap || 1;
+          const settled = Math.min(frameCount - 1, Math.max(0, Math.round(gallery.scrollLeft / step)));
+          if (settled !== current) setIndex(gallery, (current = settled), loop);
+        }, 100);
+      },
+      { passive: true },
+    );
+
+    // A tap anywhere on the image (frames have pointer-events: none —
+    // see ProjectEntry.astro — so a real tap's target resolves to the
+    // gallery itself) centers this project, same as tapping its title —
+    // see #2 above. Guarded to real taps landing directly on the
+    // gallery, not any other bubbled click.
+    gallery.addEventListener('click', (event) => {
+      if (event.target !== gallery) return;
+      centerProject(gallery);
+    });
+  } else {
+    const prevZone = gallery.querySelector<HTMLButtonElement>('[data-gallery-prev]');
+    const nextZone = gallery.querySelector<HTMLButtonElement>('[data-gallery-next]');
+
+    prevZone?.addEventListener('click', () => {
+      if (current > 0) {
+        setIndex(gallery, (current -= 1), loop);
+      } else if (loop) {
+        setIndex(gallery, (current = frameCount - 1), loop);
+      }
+    });
+
+    nextZone?.addEventListener('click', () => {
+      if (current < frameCount - 1) {
+        setIndex(gallery, (current += 1), loop);
+      } else if (loop) {
+        setIndex(gallery, (current = 0), loop);
+      }
+    });
+  }
 
   // Lets outside code (see introHero.ts) jump this gallery straight to a
   // specific slide — e.g. carrying over whichever image the homepage
@@ -84,17 +156,27 @@ document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
   // without reaching into `current`, which is private to this closure.
   gallery.addEventListener('gallery:set-index', (event) => {
     const requested = (event as CustomEvent<{ index: number }>).detail.index;
-    if (requested >= 0 && requested < frameCount) {
-      setIndex(gallery, (current = requested), loop);
+    if (requested < 0 || requested >= frameCount) return;
+    current = requested;
+    if (carousel) {
+      const gap = parseFloat(getComputedStyle(gallery).columnGap) || 0;
+      gallery.scrollTo({ left: requested * (gallery.clientWidth + gap), behavior: 'auto' });
     }
+    setIndex(gallery, current, loop);
   });
 });
 
 document.querySelectorAll<HTMLButtonElement>('[data-open-slideshow]').forEach((button) => {
   const dialog = document.getElementById(button.dataset.openSlideshow ?? '');
-  if (dialog instanceof HTMLDialogElement) {
-    button.addEventListener('click', () => dialog.showModal());
-  }
+  const inlineGallery = button.closest('[data-project]')?.querySelector<HTMLElement>('.project__gallery[data-gallery]');
+
+  button.addEventListener('click', () => {
+    if (isMobile()) {
+      if (inlineGallery) centerProject(inlineGallery);
+    } else if (dialog instanceof HTMLDialogElement) {
+      dialog.showModal();
+    }
+  });
 });
 
 // Same "click anywhere outside the photo to exit" behavior as the frames

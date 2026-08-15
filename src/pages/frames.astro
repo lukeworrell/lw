@@ -91,6 +91,7 @@ const clusters = await Promise.all(
 
   <dialog class="lightbox" data-lightbox aria-label="Enlarged photo. Click the right or left half to move between photos, Escape or click outside to close.">
     <figure class="lightbox__figure">
+      <!-- Desktop: unchanged single-image viewer, click zones. -->
       <div class="lightbox__viewer" data-lightbox-viewer>
         <picture>
           <source data-lightbox-webp type="image/webp" />
@@ -98,6 +99,33 @@ const clusters = await Promise.all(
         </picture>
         <button type="button" class="lightbox__zone lightbox__zone--prev" data-lightbox-prev aria-label="Previous photo" />
         <button type="button" class="lightbox__zone lightbox__zone--next" data-lightbox-next aria-label="Next photo" />
+      </div>
+      <!-- Mobile only (see .lightbox__track's own media query) — a real
+           native horizontal scroll-snap carousel instead, for a
+           frictionless swipe rather than a tap zone. Only ever holds 3
+           slides (prev/current/next), re-populated and silently
+           re-centered as you settle on a new one (see framesLightbox.ts)
+           — with 60+ photos on this page, loading every full-res image
+           into one long scrollable strip at once was never a real option. -->
+      <div class="lightbox__track" data-lightbox-track>
+        <div class="lightbox__slide" data-lightbox-slide="prev">
+          <picture>
+            <source data-slide-webp type="image/webp" />
+            <img data-slide-img alt="" />
+          </picture>
+        </div>
+        <div class="lightbox__slide" data-lightbox-slide="current">
+          <picture>
+            <source data-slide-webp type="image/webp" />
+            <img data-slide-img alt="" />
+          </picture>
+        </div>
+        <div class="lightbox__slide" data-lightbox-slide="next">
+          <picture>
+            <source data-slide-webp type="image/webp" />
+            <img data-slide-img alt="" />
+          </picture>
+        </div>
       </div>
       <figcaption class="lightbox__caption" data-lightbox-caption />
     </figure>
@@ -278,6 +306,52 @@ const clusters = await Promise.all(
   .lightbox__zone:disabled {
     cursor: default;
     pointer-events: none;
+  }
+
+  /* Hidden on desktop — see the media query below, where it swaps places
+     with .lightbox__viewer above. */
+  .lightbox__track {
+    display: none;
+  }
+
+  @media (max-width: 700px) {
+    .lightbox__viewer {
+      display: none;
+    }
+
+    .lightbox__track {
+      display: flex;
+      position: relative;
+      aspect-ratio: var(--ratio, 1.5);
+      width: min(94vw, calc(82vh * var(--ratio, 1.5)));
+      max-height: 82vh;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .lightbox__track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .lightbox__slide {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+    }
+
+    .lightbox__slide picture {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .lightbox__slide img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
   }
 
   .lightbox__caption {

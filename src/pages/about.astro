@@ -152,16 +152,29 @@ import { synopsis, experience, education, skills, service, music, awards, contac
        synopsis text to sit clear of (see .synopsis below) — once that
        text runs full-width there's nowhere for it to float without
        overlapping the first line, so it drops into normal flow as its
-       own right-aligned line above the synopsis instead. */
+       own right-aligned line instead. .resume becomes a flex column so
+       `order` can move it below the synopsis (see .synopsis's order
+       below) without needing every section after it to also carry an
+       explicit order — ties keep their original DOM order, so
+       Experience/Education/etc. just follow on as before. */
+    .resume {
+      display: flex;
+      flex-direction: column;
+    }
+
     .print-resume-link {
       position: static;
       display: block;
       text-align: right;
-      margin: 0 0 1rem;
+      margin: 1.5rem 0 0;
     }
 
     .synopsis {
       max-width: 100%;
+      order: -1;
+      /* Was calc(--fs-lead * 1.25), then --fs-lead — still read as too
+         much text at once on a phone before any real content appeared. */
+      font-size: var(--fs-body);
     }
   }
 </style>

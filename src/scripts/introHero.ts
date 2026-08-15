@@ -30,6 +30,13 @@
 // once, and the target's position at any scroll offset is just
 // `documentOffsetTop - scrollY`. That lets the intro's end-state be
 // computed directly instead of chasing a value that's itself moving.
+//
+// None of this runs on mobile at all (see the isMobile check below) —
+// the desktop hero itself is hidden there (see index.astro), replaced by
+// a much simpler fixed-duration splash with no scroll-driven interaction
+// (see mobileIntro.ts).
+
+const isMobile = window.matchMedia('(max-width: 700px)').matches;
 
 // Browsers restore the previous scroll position on a plain reload by
 // default (history.scrollRestoration === 'auto') — landing scrolled deep
@@ -66,7 +73,7 @@ function easeOutCubic(t: number) {
   return 1 - (1 - t) ** 3;
 }
 
-if (intro && spacer && target) {
+if (!isMobile && intro && spacer && target) {
   let documentOffsetTop = 0;
   let restLeft = 0;
   let restWidth = 0;

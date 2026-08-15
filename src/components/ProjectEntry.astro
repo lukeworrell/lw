@@ -15,7 +15,6 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   project: CollectionEntry<'work'>;
-  eagerFirstImage?: boolean;
   // Renders this project's gallery pre-hidden (see .is-locked below), for
   // Project 1 only — this is just the server-rendered starting state, so
   // there's no flash of it visible before introHero.ts runs. It reveals
@@ -26,7 +25,7 @@ interface Props {
   id?: string;
 }
 
-const { project, eagerFirstImage = false, initiallyLocked = false, id } = Astro.props;
+const { project, initiallyLocked = false, id } = Astro.props;
 const { title, meta, images, teammates } = project.data;
 const slideshowId = `slideshow-${project.id}`;
 // One-off: this slide normally shows a white "sound you can hear, feel,
@@ -98,7 +97,7 @@ const ratio =
               formats={['avif', 'webp']}
               widths={[480, 800, 1200, 1600, 2000]}
               sizes="(max-width: 700px) 100vw, 80vw"
-              loading={i === 0 && eagerFirstImage ? 'eager' : 'lazy'}
+              loading={i === 0 ? 'eager' : 'lazy'}
               decoding="async"
               class="gallery__image"
             />
@@ -453,43 +452,72 @@ const ratio =
     .project {
       grid-template-columns: 1fr;
       align-items: stretch;
-      /* Desktop puts the scroll-snap target on .project__gallery itself
-         (below) because the label sits beside it, in the same row, so
-         snapping the gallery into place always keeps the label in view
-         too. Stacked on mobile, the label sits above the gallery — if
-         the gallery is still the snap target, settling scroll snaps the
-         *image* to just below the band and shoves the label (title +
-         subtitle) up behind it, invisible and untappable. Moving the
-         snap target to the whole article instead keeps the title always
-         the thing that lands below the band, on both a scroll-snap
-         settle and a #first-project anchor jump. */
-      scroll-snap-align: start;
+      /* No scroll-snap on mobile at all — the list scrolls continuously,
+         one seamless feed rather than one project per screen (see
+         index.astro's mobile override of :global(html)'s scroll-snap-type
+         and scrollPaging.ts, which doesn't run on mobile either). */
+    }
+
+    /* Image first, then title/subtitle below it (see .project__label
+       below) — matches a plain content-list reading order instead of
+       desktop's side-by-side label-then-gallery grid. `order` alone does
+       this without touching the underlying markup (label is still first
+       in the DOM, which is what desktop's grid still relies on). */
+    .project__gallery {
+      order: -1;
+      width: auto;
+      /* Desktop's height cap (--gallery-max-height) exists to keep a
+         wide gallery from ever running taller than one screen — not a
+         concern in a single narrow column that's expected to scroll, so
+         width (driven by the margins below) is left to set the height
+         via aspect-ratio instead. */
+      max-height: none;
+      /* The one part of this whole page that wasn't already flush with
+         --gutter — every gallery on the work page ran edge-to-edge full
+         bleed until now. */
+      margin-inline: var(--gutter);
     }
 
     .project__label {
       padding: 0 var(--gutter);
-      margin-bottom: 1rem;
+      margin-top: 0.75rem;
+      margin-bottom: 0;
     }
 
-    .project__gallery {
-      margin-inline: auto;
-      scroll-snap-align: none;
+    /* Smaller than desktop's --fs-caption — a title this size read as
+       too loud sitting directly under a narrow-column image instead of
+       beside a wide one. */
+    .project__title {
+      font-size: 0.95rem;
     }
 
-    /* The vertical sidebar treatment only works with the left margin
-       column desktop has beside the gallery — that margin is gone here
-       (the gallery runs edge-to-edge), so there's nowhere for rotated
-       text to sit without overflowing off-screen. Falls back to a
-       normal horizontal caption line under the image instead;
-       projectSpacing.ts skips its left/bottom positioning math at this
-       width and leaves it to this static, normal-flow layout. */
-    .project__credits {
-      position: static;
-      writing-mode: horizontal-tb;
-      transform: none;
-      white-space: normal;
+    .project__subtitle {
       font-size: var(--fs-meta);
-      margin: 0.5rem var(--gutter) 0;
+    }
+
+    /* Same vertical-sidebar idea as desktop, just anchored to the
+       gallery's own small right margin (see .project__gallery's
+       margin-inline above) instead of a wide dedicated label column —
+       there's only --gutter's worth of white space to work with here, so
+       this stays deliberately tiny. bottom is set in pixels by
+       projectSpacing.ts (like desktop's left) rather than a plain
+       `bottom: 0` — the gallery (order: -1) is first in .project, but
+       .project's own bottom edge is past the label below it, not the
+       image's, so it has to be measured rather than assumed. */
+    .project__credits {
+      position: absolute;
+      top: auto;
+      right: 0;
+      bottom: 0;
+      left: auto;
+      max-height: 100%;
+      overflow: hidden;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      white-space: nowrap;
+      font-size: 0.55rem;
+      color: var(--color-fg-muted);
+      margin: 0;
     }
   }
 
@@ -559,5 +587,48 @@ const ratio =
     width: 100%;
     height: 100%;
     object-position: center;
+  }
+
+  @media (max-width: 700px) {
+    /* Project galleries become native horizontal-scroll carousels — real,
+       frictionless touch-scrolling instead of a discrete swipe-then-snap
+       gesture (see projectGallery.ts, which drives this generically off
+       scroll position rather than click handlers on mobile). Deliberately
+       no scroll-snap-type: it should glide exactly as far as the user
+       drags it and stop wherever they let go, not auto-correct to the
+       nearest frame boundary. Frames switch from absolutely-stacked
+       (desktop) to a plain side-by-side row; the fullscreen slideshow
+       dialog is never opened on mobile at all (see projectGallery.ts), so
+       its own markup/CSS below is left exactly as it was for desktop. */
+    .project__gallery {
+      display: flex;
+      /* A visible gap between images as you glide from one to the next,
+         instead of them running edge-to-edge — projectGallery.ts's own
+         scroll-position math accounts for this same value when figuring
+         out which slide the user has roughly landed on. */
+      gap: 0.75rem;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+
+    .project__gallery::-webkit-scrollbar {
+      display: none;
+    }
+
+    .project__gallery .gallery__frame {
+      position: relative;
+      inset: auto;
+      flex: 0 0 100%;
+      visibility: visible;
+    }
+
+    /* No more tap zones — native scroll (above) handles both directions;
+       see projectGallery.ts for what a tap on the image/title does
+       instead (centers this project in the viewport, rather than
+       navigating within the gallery). */
+    .project__gallery .gallery__zone {
+      display: none;
+    }
   }
 </style>

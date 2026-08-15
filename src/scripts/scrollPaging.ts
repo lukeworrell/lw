@@ -96,21 +96,27 @@ function unlock() {
   clearTimeout(settleTimer);
 }
 
-window.addEventListener('scrollend', () => {
-  clearTimeout(fallbackTimer);
-  settleTimer = setTimeout(unlock, POST_SCROLL_SETTLE_MS);
-});
+// None of this runs on mobile — the feed scrolls continuously there (see
+// index.astro's mobile override removing scroll-snap-type entirely), so
+// there's no one-step-per-gesture behavior to enforce, and native touch
+// scrolling doesn't fire 'wheel' events to intercept in the first place.
+if (!window.matchMedia('(max-width: 700px)').matches) {
+  window.addEventListener('scrollend', () => {
+    clearTimeout(fallbackTimer);
+    settleTimer = setTimeout(unlock, POST_SCROLL_SETTLE_MS);
+  });
 
-window.addEventListener(
-  'wheel',
-  (event) => {
-    if (Math.abs(event.deltaY) < 1) return;
-    event.preventDefault();
-    if (locked) return;
+  window.addEventListener(
+    'wheel',
+    (event) => {
+      if (Math.abs(event.deltaY) < 1) return;
+      event.preventDefault();
+      if (locked) return;
 
-    locked = true;
-    goToStep(event.deltaY > 0 ? 1 : -1);
-    fallbackTimer = setTimeout(unlock, FALLBACK_COOLDOWN_MS);
-  },
-  { passive: false },
-);
+      locked = true;
+      goToStep(event.deltaY > 0 ? 1 : -1);
+      fallbackTimer = setTimeout(unlock, FALLBACK_COOLDOWN_MS);
+    },
+    { passive: false },
+  );
+}

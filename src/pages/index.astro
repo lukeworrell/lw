@@ -66,15 +66,28 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
     }
   </div>
 
+  <!-- Mobile only (see .mobile-splash's own media query, and mobileIntro.ts,
+       which no-ops entirely above that breakpoint) — the desktop hero above
+       is hidden on mobile in favor of this much simpler intro: a blank
+       screen showing "Luke Worrell" for a beat, then one animation that
+       hands off to both the header and the project list at once. The name
+       travels to the header's exact position and collapses down to "LW" as
+       it goes — the reverse of .site-name__reveal's own expand animation
+       (see SiteHeader.astro) — while this white panel slides up and out of
+       the way. Two separate fixed elements (not one nested inside the
+       other) so each can animate independently: nesting the name inside
+       the panel would make it inherit the panel's own slide-up transform
+       too (a transform on an ancestor becomes the containing block for any
+       position: fixed descendant), compounding both motions into one. -->
+  <div class="mobile-splash" data-mobile-splash aria-hidden="true"></div>
+  <p class="mobile-splash__name" data-mobile-splash-name aria-hidden="true">
+    <span>L</span><span class="mobile-splash__rest">uke </span><span>W</span><span class="mobile-splash__rest">orrell</span>
+  </p>
+
   <div class="feed">
     {
       projects.map((project, i) => (
-        <ProjectEntry
-          project={project}
-          eagerFirstImage={i === 0}
-          initiallyLocked={i === 0}
-          id={i === 0 ? 'first-project' : undefined}
-        />
+        <ProjectEntry project={project} initiallyLocked={i === 0} id={i === 0 ? 'first-project' : undefined} />
       ))
     }
   </div>
@@ -83,6 +96,7 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
 <script>
   import '../scripts/projectGallery.ts';
   import '../scripts/introHero.ts';
+  import '../scripts/mobileIntro.ts';
   import '../scripts/projectSpacing.ts';
   import '../scripts/scrollPaging.ts';
   import '../scripts/cymaticDarkMode.ts';
@@ -182,5 +196,96 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  .mobile-splash,
+  .mobile-splash__name {
+    display: none;
+  }
+
+  @media (max-width: 700px) {
+    /* No scroll-snap on mobile — the feed scrolls continuously (see
+       ProjectEntry.astro's own mobile override removing it from each
+       project too), and scrollPaging.ts doesn't run below this width. */
+    :global(html) {
+      scroll-snap-type: none;
+    }
+
+    /* The desktop hero never shows on mobile at all — .mobile-splash
+       below replaces it with something that doesn't need scroll input to
+       drive it. introHero.ts no-ops entirely at this width too. */
+    .intro-spacer,
+    .intro {
+      display: none;
+    }
+
+    .mobile-splash {
+      display: block;
+      position: fixed;
+      inset: 0;
+      background: var(--color-bg);
+      z-index: 60; /* above the band/name/menu (40/50) — see the file-level comment on why this needs to fully cover the header too, unlike the desktop decoy */
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mobile-splash.is-leaving {
+      transform: translateY(-100%);
+    }
+
+    .mobile-splash__name {
+      display: block;
+      position: fixed;
+      /* Bottom half of the screen, starting at the horizontal center and
+         running right — mobileIntro.ts freezes this as explicit left/top
+         pixels once at load, before ever animating it, so the handoff to
+         the header (a left-based position) is a clean, direct transition
+         rather than trying to interpolate between "left: 50%" and a
+         different left-px end value. */
+      top: 75%;
+      left: 50%;
+      transform: translateY(-50%);
+      margin: 0;
+      white-space: nowrap;
+      font-size: clamp(1.1rem, 5vw, 1.5rem);
+      font-weight: 700;
+      color: var(--color-fg);
+      z-index: 65;
+    }
+
+    /* Mirrors SiteHeader's .site-name__reveal, run in reverse, but
+       visibly sliding rather than just shrinking/fading: "uke " and
+       "orrell" translate left toward the initial right in front of them
+       (L, W) at the same time their box collapses to 0 width, reading as
+       the letters actually being pulled into the initial they vanish
+       behind, not just melting away in place. Same duration/easing as
+       the name's own position glide (see mobileIntro.ts's
+       TRAVEL_DURATION_MS/EASE) so both read as one motion. */
+    .mobile-splash__rest {
+      display: inline-block;
+      max-width: 12rem;
+      overflow: hidden;
+      white-space: pre;
+      vertical-align: top;
+      opacity: 1;
+      transform: translateX(0);
+      transition:
+        max-width 900ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 900ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 700ms ease;
+    }
+
+    .mobile-splash__name.is-collapsed .mobile-splash__rest {
+      max-width: 0;
+      opacity: 0;
+      transform: translateX(-1.2em);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mobile-splash,
+      .mobile-splash__name,
+      .mobile-splash__rest {
+        transition: none;
+      }
+    }
   }
 </style>

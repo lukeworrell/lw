@@ -4,21 +4,7 @@
 // the end — flips the whole site to dark mode: everything that reads
 // var(--color-bg)/var(--color-fg) inverts (see the .is-dark-mode
 // overrides in global.css and ProjectEntry.astro), transitioning
-// smoothly rather than snapping. Once triggered, it's a latch, not a
-// per-slide toggle — cycling back to the title card or opening gif
-// afterward keeps dark mode on (the title card swaps to its black-
-// background version instead, see .cymatic-sound-- in ProjectEntry.astro,
-// so it doesn't read as a jarring white slide).
-//
-// Scrolling this project out of view turns dark mode off — visually —
-// but the fact that it had triggered is remembered (not reset), and the
-// gallery's own current slide doesn't change just because you scrolled
-// away from it. So scrolling back finds both still true and restores
-// dark mode immediately, matching whatever slide is still showing,
-// without needing to click through the gallery again. Swipe off, swipe
-// back: dark again. Swipe off again: light again, every time. A real
-// page navigation resets everything for free, since nothing here
-// persists across one.
+// smoothly rather than snapping.
 //
 // --color-bg while dark isn't a single fixed color — the video's walls,
 // the grasshopper study's background, and the panel study's background
@@ -33,6 +19,12 @@
 // listening on just this article's subtree — rather than teaching the
 // generic script about Cymatic Ceiling specifically — is what keeps that
 // script project-agnostic.
+//
+// Desktop and mobile behave differently here (see each branch below):
+// desktop is a sticky latch that only reverts once mostly scrolled away;
+// mobile has no memory at all, tracking only whether the gallery is
+// currently centered, since a latch reads as invasive in a continuous-
+// scroll list where this project sits among many unrelated ones.
 
 const SLUG = 'cymatic-ceiling';
 // The video slide (0-indexed) — everything from here on (video, then the
@@ -55,16 +47,6 @@ const DARK_BG_BY_INDEX: Record<number, string> = {
 const article = document.querySelector<HTMLElement>(`[data-slug="${SLUG}"]`);
 
 if (article) {
-  // Sticky for the rest of the page session — set once slide 2+ is ever
-  // reached, never cleared by scrolling away. What scrolling away clears
-  // is only the *visual* dark-mode state (see the observer below).
-  let triggered = false;
-  // The gallery's own active slide persists while scrolled away (nothing
-  // resets it just because it's off-screen) — tracked here too so the
-  // observer can restore the right shade of dark on return without
-  // waiting for a 'gallery:index' event that scrolling alone won't fire.
-  let currentIndex = 0;
-
   function setDark(on: boolean, index?: number) {
     document.documentElement.classList.toggle('is-dark-mode', on);
     if (on) {
@@ -75,35 +57,86 @@ if (article) {
     }
   }
 
-  article.addEventListener('gallery:index', (event) => {
-    const index = (event as CustomEvent<{ index: number }>).detail?.index;
-    if (typeof index !== 'number') return;
-    currentIndex = index;
-    if (index >= DARK_FROM_INDEX) triggered = true;
-    // Once triggered, every subsequent slide change (either direction)
-    // keeps dark mode on and just updates which shade of "dark" matches
-    // whatever's now on screen — it doesn't turn back off by navigating
-    // to an earlier slide.
-    if (triggered) setDark(true, index);
-  });
+  if (window.matchMedia('(max-width: 700px)').matches) {
+    // Mobile: no latch, no memory — dark mode is purely a live reflection
+    // of two things re-checked on every change: is the gallery roughly
+    // centered in the viewport, and is its current slide one of the dark
+    // ones (see DARK_FROM_INDEX). The instant either goes false — scrolled
+    // even slightly off-center, not just mostly off-screen — it reverts,
+    // rather than staying dark through the rest of a long continuous
+    // scroll past other, unrelated projects.
+    const gallery = article.querySelector<HTMLElement>('.project__gallery');
+    let currentIndex = 0;
+    let centered = false;
 
-  // Scrolling away always goes light (visually) regardless of whether
-  // this project had triggered dark mode; scrolling back restores it
-  // immediately if it had, using whatever slide is still active. A
-  // fairly generous intersection threshold (mostly gone/back, not just
-  // no-longer-perfectly-centered) so it doesn't flicker during an
-  // in-progress scroll snap that's about to settle back on it.
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          if (triggered) setDark(true, currentIndex);
-        } else {
-          setDark(false);
+    function reconcile() {
+      setDark(centered && currentIndex >= DARK_FROM_INDEX, currentIndex);
+    }
+
+    article.addEventListener('gallery:index', (event) => {
+      const index = (event as CustomEvent<{ index: number }>).detail?.index;
+      if (typeof index !== 'number') return;
+      currentIndex = index;
+      reconcile();
+    });
+
+    if (gallery) {
+      // Shrinks the observed viewport down to a thin band across its
+      // vertical middle (16% tall) — "intersecting" this root then means
+      // "roughly centered," not just "on screen somewhere."
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            centered = entry.isIntersecting;
+            reconcile();
+          }
+        },
+        { rootMargin: '-42% 0px -42% 0px', threshold: 0 },
+      );
+      observer.observe(gallery);
+    }
+  } else {
+    // Desktop: a latch, not a per-slide toggle — once triggered, cycling
+    // back to the title card or opening gif afterward keeps dark mode on
+    // (the title card swaps to its black-background version instead, see
+    // .cymatic-sound-- in ProjectEntry.astro, so it doesn't read as a
+    // jarring white slide).
+    //
+    // Scrolling this project out of view turns dark mode off — visually —
+    // but the fact that it had triggered is remembered (not reset), and
+    // the gallery's own current slide doesn't change just because you
+    // scrolled away from it. So scrolling back finds both still true and
+    // restores dark mode immediately, matching whatever slide is still
+    // showing, without needing to click through the gallery again. Swipe
+    // off, swipe back: dark again. Swipe off again: light again, every
+    // time. A real page navigation resets everything for free, since
+    // nothing here persists across one.
+    let triggered = false;
+    let currentIndex = 0;
+
+    article.addEventListener('gallery:index', (event) => {
+      const index = (event as CustomEvent<{ index: number }>).detail?.index;
+      if (typeof index !== 'number') return;
+      currentIndex = index;
+      if (index >= DARK_FROM_INDEX) triggered = true;
+      if (triggered) setDark(true, index);
+    });
+
+    // A fairly generous intersection threshold (mostly gone/back, not
+    // just no-longer-perfectly-centered) so it doesn't flicker during an
+    // in-progress scroll snap that's about to settle back on it.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            if (triggered) setDark(true, currentIndex);
+          } else {
+            setDark(false);
+          }
         }
-      }
-    },
-    { threshold: 0.1 },
-  );
-  observer.observe(article);
+      },
+      { threshold: 0.1 },
+    );
+    observer.observe(article);
+  }
 }

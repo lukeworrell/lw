@@ -37,10 +37,20 @@ function apply() {
 
     const galleryRect = gallery.getBoundingClientRect();
 
-    // +1px covers sub-pixel rounding in the measured rects — without it,
-    // a fractional-pixel shortfall could still let a sliver through.
-    const needed = window.innerHeight - bandHeight - galleryRect.height + 1;
-    project.style.marginBottom = `${Math.max(needed, baseMargin)}px`;
+    // The "never let the next project peek in" guarantee only matters
+    // for desktop's one-project-per-snap layout — mobile scrolls
+    // continuously (see index.astro), so forcing this same viewport-
+    // filling gap there would just leave large dead blank spans between
+    // projects instead. Clearing any inline value left over from a wider
+    // viewport (a resize down past 700px) lets the CSS baseline apply.
+    if (window.innerWidth <= 700) {
+      project.style.marginBottom = '';
+    } else {
+      // +1px covers sub-pixel rounding in the measured rects — without
+      // it, a fractional-pixel shortfall could still let a sliver through.
+      const needed = window.innerHeight - bandHeight - galleryRect.height + 1;
+      project.style.marginBottom = `${Math.max(needed, baseMargin)}px`;
+    }
 
     const credits = project.querySelector<HTMLElement>('.project__credits');
     // Below 700px, ProjectEntry.astro's own media query takes over
@@ -52,7 +62,13 @@ function apply() {
     // leave the credits stuck at their last desktop position.
     if (credits && window.innerWidth <= 700) {
       credits.style.left = '';
-      credits.style.bottom = '';
+      // .project__credits sits at the bottom of the gallery image, not
+      // the bottom of .project as a whole (the label sits below the
+      // gallery there too — see ProjectEntry.astro's mobile order) — the
+      // gap between those two bottoms varies with the image's own
+      // aspect ratio, so it's measured rather than assumed.
+      const projectRect = project.getBoundingClientRect();
+      credits.style.bottom = `${projectRect.bottom - galleryRect.bottom}px`;
     } else if (credits) {
       const projectRect = project.getBoundingClientRect();
       // credits is positioned by its own left edge, so its rendered
