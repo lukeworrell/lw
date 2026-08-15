@@ -4,8 +4,8 @@ title: 'Research for the "Aparkment"'
 # aparkment/index.md for the same fractional-year ordering trick.
 year: 2025.5
 meta: |-
-  Energy Corridor District | ARCH 305 |
-  Fall 2025
+  Energy Corridor District |
+  ARCH 305 | Fall 2025
 category: internship
 description: >
   Site and context research for the "Aparkment" studio project, studying
