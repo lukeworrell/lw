@@ -6,7 +6,7 @@ title: '"Aparkment"'
 # Spring within the same calendar year. year isn't displayed anywhere.
 year: 2025.75
 meta: |-
-  Texas A&M | ARCH 305 |
+  Houston, TX | ARCH 305 |
   Fall 2025
 category: internship
 description: >

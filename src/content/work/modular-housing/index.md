@@ -4,7 +4,7 @@ title: "Modular Housing"
 # (Spring before Fall in the same year) within the "internship" bucket.
 year: 2025.25
 meta: |-
-  Texas A&M | ARCH 206 |
+  Austin, TX | ARCH 206 |
   Spring 2025
 category: internship
 description: >
