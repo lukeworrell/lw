@@ -448,6 +448,11 @@ const ratio =
     cursor: default;
   }
 
+  /* Deliberately width-only (portrait phones only), unlike the carousel
+     media query below — a phone rotated to landscape has the width to
+     spare for the desktop-style side-by-side label/gallery arrangement
+     and left-anchored credits, even though it still needs mobile's
+     continuous scroll and swipe carousel for the interaction itself. */
   @media (max-width: 700px) {
     .project {
       grid-template-columns: 1fr;
@@ -589,7 +594,12 @@ const ratio =
     object-position: center;
   }
 
-  @media (max-width: 700px) {
+  /* Mobile in either orientation (see src/scripts/isMobile.ts) — unlike
+     the grid-layout media query above (deliberately width-only: rotated
+     to landscape, the label/gallery/credits keep the desktop-style
+     side-by-side arrangement), the swipe carousel below has to keep
+     working after a rotation too. */
+  @media (max-width: 700px), ((max-height: 700px) and (pointer: coarse)) {
     /* Project galleries become native horizontal-scroll carousels — real,
        frictionless touch-scrolling instead of a discrete swipe-then-snap
        gesture (see projectGallery.ts, which drives this generically off

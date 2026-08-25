@@ -33,11 +33,9 @@ const slideNext = document.querySelector<HTMLElement>('[data-lightbox-slide="nex
 
 const photos = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-photo]'));
 
-let currentIndex = -1;
+import { isMobile } from './isMobile';
 
-function isMobile(): boolean {
-  return window.matchMedia('(max-width: 700px)').matches;
-}
+let currentIndex = -1;
 
 function populateSlide(slide: HTMLElement | null, index: number) {
   if (!slide) return;

@@ -35,6 +35,8 @@
 // e.g. already at the last project, so 'scrollend' never fires) — it
 // should essentially never be what actually unlocks things.
 
+import { isMobile } from './isMobile';
+
 const FALLBACK_COOLDOWN_MS = 2000;
 
 // Once the intro has fully handed off to Project 1 (see introHero.ts,
@@ -100,7 +102,7 @@ function unlock() {
 // index.astro's mobile override removing scroll-snap-type entirely), so
 // there's no one-step-per-gesture behavior to enforce, and native touch
 // scrolling doesn't fire 'wheel' events to intercept in the first place.
-if (!window.matchMedia('(max-width: 700px)').matches) {
+if (!isMobile()) {
   window.addEventListener('scrollend', () => {
     clearTimeout(fallbackTimer);
     settleTimer = setTimeout(unlock, POST_SCROLL_SETTLE_MS);

@@ -29,9 +29,7 @@
 //     so its own tap-zone handling is moot there — left exactly as it is
 //     for desktop, where clicking its zones still works normally.
 
-function isMobile(): boolean {
-  return window.matchMedia('(max-width: 700px)').matches;
-}
+import { isMobile } from './isMobile';
 
 function isMobileCarousel(gallery: Element): boolean {
   return isMobile() && gallery.closest('[data-slideshow]') === null;

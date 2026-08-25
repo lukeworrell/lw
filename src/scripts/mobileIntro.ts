@@ -8,7 +8,9 @@
 // band. See index.astro for why the splash panel and the name are two
 // separate fixed elements rather than one nested inside the other.
 
-if (window.matchMedia('(max-width: 700px)').matches) {
+import { isMobile } from './isMobile';
+
+if (isMobile()) {
   const splash = document.querySelector<HTMLElement>('[data-mobile-splash]');
   const splashName = document.querySelector<HTMLElement>('[data-mobile-splash-name]');
   const header = document.querySelector<HTMLElement>('[data-site-header]');

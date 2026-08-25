@@ -13,6 +13,8 @@
 //    offset can't do this, since the gallery's left edge moves depending
 //    on that same width-vs-height constraint.
 
+import { isMobile } from './isMobile';
+
 const band = document.querySelector<HTMLElement>('.site-band');
 const projects = Array.from(document.querySelectorAll<HTMLElement>('[data-project]'));
 
@@ -38,12 +40,13 @@ function apply() {
     const galleryRect = gallery.getBoundingClientRect();
 
     // The "never let the next project peek in" guarantee only matters
-    // for desktop's one-project-per-snap layout — mobile scrolls
-    // continuously (see index.astro), so forcing this same viewport-
-    // filling gap there would just leave large dead blank spans between
-    // projects instead. Clearing any inline value left over from a wider
-    // viewport (a resize down past 700px) lets the CSS baseline apply.
-    if (window.innerWidth <= 700) {
+    // for desktop's one-project-per-snap layout — mobile (portrait or
+    // landscape) scrolls continuously (see index.astro), so forcing this
+    // same viewport-filling gap there would just leave large dead blank
+    // spans between projects instead. Clearing any inline value left over
+    // from a wider viewport (a resize, or rotation, into mobile range)
+    // lets the CSS baseline apply.
+    if (isMobile()) {
       project.style.marginBottom = '';
     } else {
       // +1px covers sub-pixel rounding in the measured rects — without

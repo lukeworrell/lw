@@ -36,7 +36,7 @@
 // a much simpler fixed-duration splash with no scroll-driven interaction
 // (see mobileIntro.ts).
 
-const isMobile = window.matchMedia('(max-width: 700px)').matches;
+import { isMobile } from './isMobile';
 
 // Browsers restore the previous scroll position on a plain reload by
 // default (history.scrollRestoration === 'auto') — landing scrolled deep
@@ -73,7 +73,7 @@ function easeOutCubic(t: number) {
   return 1 - (1 - t) ** 3;
 }
 
-if (!isMobile && intro && spacer && target) {
+if (!isMobile() && intro && spacer && target) {
   let documentOffsetTop = 0;
   let restLeft = 0;
   let restWidth = 0;

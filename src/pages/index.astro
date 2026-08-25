@@ -203,17 +203,21 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
     display: none;
   }
 
-  @media (max-width: 700px) {
+  /* Mobile in either orientation (see src/scripts/isMobile.ts for why this
+     isn't just max-width) — a phone rotated to landscape still needs the
+     continuous scroll and splash-not-hero treatment below, even though its
+     width alone would otherwise read as desktop. */
+  @media (max-width: 700px), ((max-height: 700px) and (pointer: coarse)) {
     /* No scroll-snap on mobile — the feed scrolls continuously (see
        ProjectEntry.astro's own mobile override removing it from each
-       project too), and scrollPaging.ts doesn't run below this width. */
+       project too), and scrollPaging.ts doesn't run on mobile either. */
     :global(html) {
       scroll-snap-type: none;
     }
 
     /* The desktop hero never shows on mobile at all — .mobile-splash
        below replaces it with something that doesn't need scroll input to
-       drive it. introHero.ts no-ops entirely at this width too. */
+       drive it. introHero.ts no-ops entirely on mobile too. */
     .intro-spacer,
     .intro {
       display: none;

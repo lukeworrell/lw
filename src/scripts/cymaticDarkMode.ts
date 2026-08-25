@@ -44,6 +44,8 @@ const DARK_BG_BY_INDEX: Record<number, string> = {
   4: '#000000', // panel-module-study.gif
 };
 
+import { isMobile } from './isMobile';
+
 const article = document.querySelector<HTMLElement>(`[data-slug="${SLUG}"]`);
 
 if (article) {
@@ -57,7 +59,7 @@ if (article) {
     }
   }
 
-  if (window.matchMedia('(max-width: 700px)').matches) {
+  if (isMobile()) {
     // Mobile: no latch, no memory — dark mode is purely a live reflection
     // of two things re-checked on every change: is the gallery roughly
     // centered in the viewport, and is its current slide one of the dark

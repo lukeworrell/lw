@@ -314,7 +314,11 @@ const clusters = await Promise.all(
     display: none;
   }
 
-  @media (max-width: 700px) {
+  /* Mobile in either orientation (see src/scripts/isMobile.ts and
+     framesLightbox.ts's own isMobile()) — a phone rotated to landscape
+     still needs the swipe track below rather than falling back to
+     desktop's click-zone viewer. */
+  @media (max-width: 700px), ((max-height: 700px) and (pointer: coarse)) {
     .lightbox__viewer {
       display: none;
     }
