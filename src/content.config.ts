@@ -58,10 +58,10 @@ const work = defineCollection({
     }),
 });
 
-// Display order down the /frames page — six clusters, no headings shown
+// Display order down the /frames page — seven clusters, no headings shown
 // in the grid itself (the "label" field is only used as the caption
 // when a photo is enlarged).
-export const frameCategories = ['nyc', 'maine', 'boston', 'dc', 'misc', 'triangle-storage'] as const;
+export const frameCategories = ['west-mt', 'nyc', 'maine', 'boston', 'dc', 'misc', 'triangle-storage'] as const;
 
 const frames = defineCollection({
   // Each category is a folder at src/content/frames/<slug>/index.md,
