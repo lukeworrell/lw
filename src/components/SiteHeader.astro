@@ -343,6 +343,41 @@ const lastRest = lastName?.slice(1) ?? '';
     }
   }
 
+  /* Mobile in either orientation (see src/scripts/isMobile.ts) — unlike
+     the width-only block above (deliberately portrait-only: rotated to
+     landscape, the nav/name layout keeps the desktop treatment),
+     mobileIntro.ts's splash sequence itself still runs in landscape too,
+     so this fix has to apply there as well.
+
+     The real name sits at the exact spot mobileIntro.ts's traveling
+     splash decoy is heading toward (see index.astro's
+     .mobile-splash__name) — left visible per the desktop rule above, it
+     shows through the instant the splash panel starts sliding away
+     (which happens the moment the decoy starts traveling, well before it
+     arrives), reading as "LW" already sitting there and the incoming name
+     colliding with it rather than one continuous glide into empty space.
+     Staying fully transparent until the same instant mobileIntro.ts adds
+     .is-revealed — exactly when the decoy finishes arriving and is
+     removed — makes that handoff an invisible swap instead. No transition
+     on opacity: the swap has to be instant, not its own fade. Pinned to
+     the decoy's own (unmuted) color the whole time too, overriding the
+     desktop rule's grey-to-black fade above — the decoy was never grey,
+     so there'd be nothing left to visibly flash from grey to black at the
+     same instant. */
+  @media (max-width: 700px), ((max-height: 700px) and (pointer: coarse)) {
+    .site-header[data-defer-reveal] .site-name {
+      opacity: 0;
+      pointer-events: none;
+      transition: none;
+      color: var(--color-fg);
+    }
+
+    .site-header[data-defer-reveal].is-revealed .site-name {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .site-header[data-defer-reveal] .site-band,
     .site-header[data-defer-reveal] .site-nav,

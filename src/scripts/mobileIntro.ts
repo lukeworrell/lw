@@ -39,6 +39,24 @@ if (isMobile()) {
     splashName.style.top = `${startRect.top}px`;
     splashName.style.transform = 'none';
 
+    // Same reasoning as startRect above, for the same reason: .is-collapsed
+    // (below) transitions each span's width down to 0 in CSS, but its
+    // stylesheet default has no width of its own to transition from other
+    // than "however wide its text naturally renders" — an unmeasured CSS
+    // max-width large enough to never clip normal content (the previous
+    // approach here) is necessarily much bigger than that, so the
+    // transition spends its first third or so animating through a range
+    // that's still wider than the actual text and therefore invisible,
+    // then does the whole real shrink in the remainder — reading as a
+    // stall followed by a sudden collapse instead of one smooth motion.
+    // Freezing the true rendered width as an explicit pixel value up
+    // front gives the transition a real start point to animate from, so
+    // it shrinks smoothly for its entire duration.
+    const restSpans = Array.from(splashName.querySelectorAll<HTMLElement>('.mobile-splash__rest'));
+    restSpans.forEach((span) => {
+      span.style.width = `${span.getBoundingClientRect().width}px`;
+    });
+
     setTimeout(() => {
       const endRect = realName.getBoundingClientRect();
       const endStyle = getComputedStyle(realName);
@@ -48,6 +66,14 @@ if (isMobile()) {
       splashName.style.top = `${endRect.top}px`;
       splashName.style.fontSize = endStyle.fontSize;
       splashName.classList.add('is-collapsed');
+      // An inline width set above (to fix the pacing issue, see its own
+      // comment) permanently outranks the stylesheet's .is-collapsed
+      // { width: 0 } — inline styles always win over a class selector, no
+      // matter how the class is toggled — so the collapse target has to
+      // be set inline too, the same way left/top/font-size are above.
+      restSpans.forEach((span) => {
+        span.style.width = '0px';
+      });
 
       splash.classList.add('is-leaving');
       firstProjectGallery?.classList.remove('is-locked');

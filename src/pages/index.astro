@@ -266,20 +266,29 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
        TRAVEL_DURATION_MS/EASE) so both read as one motion. */
     .mobile-splash__rest {
       display: inline-block;
-      max-width: 12rem;
       overflow: hidden;
       white-space: pre;
       vertical-align: top;
       opacity: 1;
       transform: translateX(0);
+      /* Width starts unset (sized to content) rather than a fixed cap —
+         mobileIntro.ts freezes the real rendered width as an explicit
+         inline pixel value right before collapsing (the same way it
+         freezes the splash name's own start position above), then sets
+         it inline to 0 at the same moment .is-collapsed is added below —
+         an inline width has to drive both ends here, since an inline
+         style always outranks a stylesheet rule targeting a class, no
+         matter how that class gets toggled. This still needs to be a
+         real measured start point rather than an oversized placeholder
+         max-width, so the transition shrinks smoothly for its entire
+         duration instead of animating through empty headroom first. */
       transition:
-        max-width 900ms cubic-bezier(0.22, 1, 0.36, 1),
+        width 900ms cubic-bezier(0.22, 1, 0.36, 1),
         transform 900ms cubic-bezier(0.22, 1, 0.36, 1),
         opacity 700ms ease;
     }
 
     .mobile-splash__name.is-collapsed .mobile-splash__rest {
-      max-width: 0;
       opacity: 0;
       transform: translateX(-1.2em);
     }
