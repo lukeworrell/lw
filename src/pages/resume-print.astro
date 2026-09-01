@@ -152,7 +152,13 @@ const sections: { label: string; entries: ResumeEntryData[] }[] = [
   }
 
   .section {
-    margin-bottom: 15pt;
+    /* Was 15pt — the Leadership bullets now match the on-page Service
+       text word-for-word (see src/data/resume.ts), which runs a touch
+       longer and wraps to an extra line, pushing Skills onto a second,
+       otherwise-empty page. This one section-level trim recovers just
+       enough height across the four sections above Skills to fit
+       everything back on a single Letter page. */
+    margin-bottom: 12pt;
     break-inside: avoid;
   }
 
