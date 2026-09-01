@@ -58,7 +58,7 @@ export const skills: SkillGroup[] = [
   },
   {
     label: 'Visualization',
-    items: 'Lumion | Twinmotion | AI-assisted visualization, concept iteration through final imagery',
+    items: 'Lumion | Twinmotion | AI-assisted visualization',
   },
   {
     label: 'Presentation',

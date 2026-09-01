@@ -9,10 +9,10 @@
 // (the same source about.astro reads from) since their content is
 // identical between the on-page resume and this PDF. The synopsis and
 // Music section are deliberately omitted here, and Leadership below is
-// a tightened, print-only rewrite of the on-page Service section — a
-// printed resume reads differently than a personal site, so this page
-// intentionally diverges from about.astro rather than sharing every
-// field.
+// a print-only rewrite of the on-page Service section (different
+// subject/date framing) — but its bullet text is kept word-for-word
+// identical to the Service entries in src/data/resume.ts, so update both
+// together if either ever changes.
 //
 // Page size/margins are set by the Playwright script's page.pdf()
 // options (format: 'Letter'), not CSS @page, so there's a single place
@@ -27,13 +27,15 @@ const leadership: ResumeEntryData[] = [
     subject: 'Worship Team Member',
     qualifier: 'Restoration Church Bryan',
     date: '2024 – Present',
-    bullets: ["Play cajon with the church's worship team for Sunday services and Worship Nights."],
+    bullets: ['Play the cajon with the worship team during Sunday morning services and Worship Night events.'],
   },
   {
     subject: 'Volunteer Leader',
     qualifier: 'Refuge, Restoration Church Bryan',
     date: '2025',
-    bullets: ['Lead a weekly after-school program for underprivileged children — play, meals, and mentorship.'],
+    bullets: [
+      'After-school program bringing underprivileged children to the church to play, eat a meal, and learn about Jesus',
+    ],
   },
 ];
 
