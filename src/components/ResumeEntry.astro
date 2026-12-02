@@ -49,8 +49,9 @@ const { subject, qualifier, date, bullets = [] } = Astro.props;
   }
 
   .entry__subject {
-    /* Same size as the qualifier below it and the date beside it —
-       weight and color are what distinguish them, not size. */
+    /* The clear heading of the entry now — qualifier and date below/
+       beside it are both much smaller, secondary information, matching
+       the printed resume's hierarchy (see resume-print.astro). */
     font-family: var(--font-heading);
     font-size: calc(var(--fs-lead) * 1.7);
     font-weight: 700;
@@ -59,14 +60,14 @@ const { subject, qualifier, date, bullets = [] } = Astro.props;
   }
 
   .entry__qualifier {
-    font-size: calc(var(--fs-lead) * 1.5);
+    font-size: var(--fs-body);
     font-weight: 400;
     color: var(--color-fg-muted);
     margin: 0.25rem 0 0;
   }
 
   .entry__date {
-    font-size: calc(var(--fs-lead) * 1.7);
+    font-size: var(--fs-body);
     font-weight: 400;
     color: var(--color-fg-muted);
     white-space: nowrap;
@@ -88,16 +89,13 @@ const { subject, qualifier, date, bullets = [] } = Astro.props;
       gap: 0.25rem;
     }
 
-    /* At the large desktop size (1.7x --fs-lead), a longer date string
-       like "Graduating December 2026" is wider than an entire phone
-       screen — nowrap kept it from ever wrapping, so it just ran off
-       the right edge. That overflow was wide enough to push out the
-       page's whole effective viewport width, which is what was also
-       throwing off the fixed-position nav on this page. Shrinking the
-       date and letting it wrap (as a safety net for even longer dates)
-       fixes both. */
+    /* Letting a long date string (e.g. "Graduating December 2026") wrap
+       instead of overflowing past the edge of a narrow phone screen —
+       nowrap's fine on desktop, where --fs-body leaves plenty of room,
+       but is a safety net worth keeping here too. No font-size override
+       needed anymore now that the desktop size itself is already small
+       (see .entry__date above). */
     .entry__date {
-      font-size: var(--fs-lead);
       white-space: normal;
     }
 

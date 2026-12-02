@@ -6,8 +6,10 @@
 // so they're markup unique to this page.
 //
 // The actual data lives in src/data/resume.ts, shared with
-// resume-print.astro (the source for public/resume.pdf) so the
-// downloadable PDF and this page never drift apart.
+// resume-print.astro — though public/resume.pdf (the "print my resume"
+// link below) is now a manually-maintained file dropped in directly,
+// not that page's generated output, so the two can drift; update
+// public/resume.pdf by hand if the content here changes.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ResumeEntry from '../components/ResumeEntry.astro';
 import { synopsis, experience, education, skills, service, music, awards, contact } from '../data/resume';
