@@ -64,17 +64,6 @@ const work = defineCollection({
             wipeTo: image(),
             alt: z.string(),
           }),
-          // A two-image slide that silently alternates forever while
-          // active, no click needed — unlike `gif` above, each image
-          // keeps its own full quality (built from two full-size stills,
-          // not a shared/limited gif palette). alternateMs defaults to
-          // 2500 (ProjectEntry.astro).
-          z.object({
-            alternateA: image(),
-            alternateB: image(),
-            alt: z.string(),
-            alternateMs: z.number().optional(),
-          }),
         ]),
       ),
     }),

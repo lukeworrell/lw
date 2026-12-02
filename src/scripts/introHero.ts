@@ -107,7 +107,7 @@ if (!isMobile() && intro && spacer && target) {
   // how long that takes) and only then should the hero move on — so each
   // step reschedules itself, either a plain timer or a wait for that
   // frame's own 'animationend', instead of a single fixed interval.
-  const HERO_INTERVAL_MS = 3500;
+  const HERO_INTERVAL_MS = 3000;
   const heroFrames = Array.from(intro.querySelectorAll<HTMLElement>('.gallery__frame'));
   let heroIndex = 0;
   let heroTimer: ReturnType<typeof setTimeout> | undefined;
@@ -233,8 +233,8 @@ if (!isMobile() && intro && spacer && target) {
 
   measure();
   // Frame 0 is already marked is-active server-side (see index.astro) —
-  // but nothing has actually started its wipe/alternate animation yet,
-  // so without this, a wipe frame 0 would never fire the 'animationend'
+  // but nothing has actually started its wipe animation yet, so without
+  // this, a wipe frame 0 would never fire the 'animationend'
   // scheduleNextHero is about to wait on, and the hero would sit stuck on
   // it forever. showHeroFrame re-toggling the same is-active state it
   // already has is harmless; starting its animation for real is the part

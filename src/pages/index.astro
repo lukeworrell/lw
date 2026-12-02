@@ -23,7 +23,7 @@ const projects = workCategories.flatMap((category) =>
 // there's no per-visit selection to make: introHero.ts's shrink
 // animation targets that same project's real gallery, fixed at load, and
 // cycles through these images on its own timer (see introHero.ts).
-const HERO_SLIDE_NUMBERS = [1, 2, 3, 13, 14, 15, 18];
+const HERO_SLIDE_NUMBERS = [1, 2, 3, 14, 15, 16, 20];
 const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.images[slideNumber - 1]);
 ---
 
@@ -74,25 +74,6 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
                 loading={i === 0 ? 'eager' : 'lazy'}
                 decoding="async"
                 class="intro__image wipe__layer wipe__layer--to"
-              />
-            </div>
-          ) : 'alternateA' in img ? (
-            // Not currently used in the hero's own curated set, but kept
-            // in sync with ProjectEntry.astro's `alternate` branch for
-            // type exhaustiveness (see content.config.ts) — projectGallery.ts's
-            // startAlternate only ever targets the real gallery's
-            // frames, not the hero's, so this would just sit on its first
-            // layer here if it were ever curated into the hero.
-            <div class="alternate">
-              <Picture
-                src={img.alternateA}
-                alt=""
-                formats={['avif', 'webp']}
-                widths={[480, 800, 1200, 1600, 2000, 2400]}
-                sizes="100vw"
-                loading={i === 0 ? 'eager' : 'lazy'}
-                decoding="async"
-                class="intro__image"
               />
             </div>
           ) : (
@@ -265,8 +246,8 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
      gallery (see ProjectEntry.astro's matching .wipe rules — the mask
      geometry/animation comment there explains the technique in full;
      duplicated here rather than shared since Astro scopes each file's
-     <style> on its own). 1.8s hold on spring, 9s soft wipe to winter
-     (ease-in-out), 1.8s hold on winter = 12.6s, then introHero.ts's
+     <style> on its own). 1.8s hold on spring, 7s soft wipe to winter
+     (ease-in-out), 1.8s hold on winter = 10.6s, then introHero.ts's
      'animationend' listener advances to the next hero slide. */
   .intro .wipe__layer--to {
     mask-image: linear-gradient(to right, black 0%, black 39.167%, transparent 60.833%, transparent 100%);
@@ -285,12 +266,12 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
       -webkit-mask-position: 100% 0;
       animation-timing-function: ease-in-out;
     }
-    14.286% {
+    16.981% {
       mask-position: 100% 0;
       -webkit-mask-position: 100% 0;
       animation-timing-function: ease-in-out;
     }
-    85.714%,
+    83.019%,
     100% {
       mask-position: 0% 0;
       -webkit-mask-position: 0% 0;
@@ -298,7 +279,7 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
   }
 
   .intro .wipe.is-cycling-once .wipe__layer--to {
-    animation: wipe-sweep-once 12600ms linear forwards;
+    animation: wipe-sweep-once 10600ms linear forwards;
   }
 
   .mobile-splash,

@@ -56,38 +56,6 @@ function pauseVideos(scope: ParentNode) {
   });
 }
 
-// Infinite-loop `alternate` slide (see content.config.ts, ProjectEntry.astro):
-// crossfades between its two layers every alternateMs while active, no
-// click needed. Tracked in a WeakMap (not a data attribute) since the
-// running state is a live timer handle, not something serializable onto
-// the element itself.
-const alternateTimers = new WeakMap<Element, ReturnType<typeof setInterval>>();
-
-function stopAlternates(scope: ParentNode) {
-  scope.querySelectorAll<HTMLElement>('[data-alternate]').forEach((alt) => {
-    const timer = alternateTimers.get(alt);
-    if (timer !== undefined) {
-      clearInterval(timer);
-      alternateTimers.delete(alt);
-    }
-    const layers = Array.from(alt.querySelectorAll<HTMLElement>('.alternate__layer'));
-    layers.forEach((layer, i) => layer.classList.toggle('is-alternate-active', i === 0));
-  });
-}
-
-function startAlternate(frame: ParentNode) {
-  const alt = frame.querySelector<HTMLElement>('[data-alternate]');
-  if (!alt || alternateTimers.has(alt)) return;
-  const ms = Number(alt.dataset.alternateMs) || 2500;
-  const layers = Array.from(alt.querySelectorAll<HTMLElement>('.alternate__layer'));
-  let i = 0;
-  const timer = setInterval(() => {
-    i = (i + 1) % layers.length;
-    layers.forEach((layer, idx) => layer.classList.toggle('is-alternate-active', idx === i));
-  }, ms);
-  alternateTimers.set(alt, timer);
-}
-
 function setIndex(gallery: Element, index: number, loop: boolean) {
   const frames = Array.from(gallery.querySelectorAll<HTMLElement>('.gallery__frame'));
   frames.forEach((frame, i) => {
@@ -105,10 +73,6 @@ function setIndex(gallery: Element, index: number, loop: boolean) {
     if (frame.querySelector('[data-wipe]')) {
       if (active) startWipeLoop(frame);
       else stopWipe(frame);
-    }
-    if (frame.querySelector('[data-alternate]')) {
-      if (active) startAlternate(frame);
-      else stopAlternates(frame);
     }
   });
 
@@ -227,31 +191,21 @@ document.querySelectorAll<HTMLDialogElement>('[data-slideshow]').forEach((dialog
   });
 
   // 'close' fires for both a click-off (.close() above) and Escape (the
-  // dialog's own native handling) — one listener covers both. Stopping an
-  // alternate loop here too, same reasoning as the video: closing the
-  // dialog doesn't go through setIndex, so without this it would keep
-  // ticking in the background forever.
-  if (dialog.querySelector('video') || dialog.querySelector('[data-alternate]')) {
-    dialog.addEventListener('close', () => {
-      pauseVideos(dialog);
-      stopAlternates(dialog);
-    });
+  // dialog's own native handling) — one listener covers both.
+  if (dialog.querySelector('video')) {
+    dialog.addEventListener('close', () => pauseVideos(dialog));
   }
 });
 
-// Stops a playing video or running alternate loop if its gallery scrolls
-// out of view without ever changing slides — e.g. scrolling past the
-// project entirely while its video/alternate slide is still the active
-// one.
+// Stops a playing video if its gallery scrolls out of view without ever
+// changing slides — e.g. scrolling past the project entirely while its
+// video slide is still the active one.
 document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
-  if (!gallery.querySelector('video') && !gallery.querySelector('[data-alternate]')) return;
+  if (!gallery.querySelector('video')) return;
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (!entry.isIntersecting) {
-          pauseVideos(gallery);
-          stopAlternates(gallery);
-        }
+        if (!entry.isIntersecting) pauseVideos(gallery);
       }
     },
     { threshold: 0.1 },
