@@ -489,10 +489,10 @@ const ratio =
      (to fully hidden, showing spring); at 0% it sits entirely in the
      opaque end (to fully revealed, winter); in between, the soft band
      itself is what's passing through frame.
-     2.3s hold, 9s wipe (ease-in-out, not linear — a wipe should ease
-     into and out of its motion, not move at a constant rate), 2.3s hold,
-     9s wipe back = 22.6s per loop: 0–10.177% hold spring, 10.177–50%
-     wipe to winter, 50–60.177% hold winter, 60.177–100% wipe back. */
+     1.8s hold, 9s wipe (ease-in-out, not linear — a wipe should ease
+     into and out of its motion, not move at a constant rate), 1.8s hold,
+     9s wipe back = 21.6s per loop: 0–8.333% hold spring, 8.333–50% wipe
+     to winter, 50–58.333% hold winter, 58.333–100% wipe back. */
   .wipe__layer--to {
     mask-image: linear-gradient(to right, black 0%, black 39.167%, transparent 60.833%, transparent 100%);
     -webkit-mask-image: linear-gradient(to right, black 0%, black 39.167%, transparent 60.833%, transparent 100%);
@@ -510,7 +510,7 @@ const ratio =
       -webkit-mask-position: 100% 0;
       animation-timing-function: ease-in-out;
     }
-    10.177% {
+    8.333% {
       mask-position: 100% 0;
       -webkit-mask-position: 100% 0;
       animation-timing-function: ease-in-out;
@@ -520,7 +520,7 @@ const ratio =
       -webkit-mask-position: 0% 0;
       animation-timing-function: ease-in-out;
     }
-    60.177% {
+    58.333% {
       mask-position: 0% 0;
       -webkit-mask-position: 0% 0;
       animation-timing-function: ease-in-out;
@@ -532,11 +532,11 @@ const ratio =
   }
 
   .wipe.is-cycling .wipe__layer--to {
-    animation: wipe-sweep 22600ms linear infinite;
+    animation: wipe-sweep 21600ms linear infinite;
   }
 
   /* Hero-only one-shot variant (see introHero.ts): the same wipe to
-     winter, but stopping there — 2.3s hold, 9s wipe, 2.3s hold = 13.6s,
+     winter, but stopping there — 1.8s hold, 9s wipe, 1.8s hold = 12.6s,
      then introHero.ts advances to the next hero slide itself rather than
      wiping back. animation-fill-mode: forwards holds the end state
      (fully revealed, winter) once it finishes, until .is-cycling-once is
@@ -548,12 +548,12 @@ const ratio =
       -webkit-mask-position: 100% 0;
       animation-timing-function: ease-in-out;
     }
-    16.912% {
+    14.286% {
       mask-position: 100% 0;
       -webkit-mask-position: 100% 0;
       animation-timing-function: ease-in-out;
     }
-    83.088%,
+    85.714%,
     100% {
       mask-position: 0% 0;
       -webkit-mask-position: 0% 0;
@@ -561,7 +561,7 @@ const ratio =
   }
 
   .wipe.is-cycling-once .wipe__layer--to {
-    animation: wipe-sweep-once 13600ms linear forwards;
+    animation: wipe-sweep-once 12600ms linear forwards;
   }
 
   /* Only one visible at a time — projectGallery.ts/introHero.ts crossfade
