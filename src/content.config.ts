@@ -53,6 +53,30 @@ const work = defineCollection({
             video: z.string(),
             alt: z.string(),
           }),
+          // A one-shot "wipe" slide: two full-quality images (not a gif,
+          // so neither loses quality to a limited color palette) stacked
+          // in place, where `to` sweeps left-to-right over `from` via
+          // clip-path the moment this slide becomes active (see
+          // projectGallery.ts/introHero.ts), settling on `to` and staying
+          // there — not a loop, and it doesn't replay until the slide is
+          // revisited. wipeMs defaults to 5000 (ProjectEntry.astro).
+          z.object({
+            wipeFrom: image(),
+            wipeTo: image(),
+            alt: z.string(),
+            wipeMs: z.number().optional(),
+          }),
+          // A two-image slide that silently alternates forever while
+          // active, no click needed — unlike `gif` above, each image
+          // keeps its own full quality (built from two full-size stills,
+          // not a shared/limited gif palette). alternateMs defaults to
+          // 2500 (ProjectEntry.astro).
+          z.object({
+            alternateA: image(),
+            alternateB: image(),
+            alt: z.string(),
+            alternateMs: z.number().optional(),
+          }),
         ]),
       ),
     }),

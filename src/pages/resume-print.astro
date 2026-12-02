@@ -17,8 +17,8 @@
 // Page size/margins are set by the Playwright script's page.pdf()
 // options (format: 'Letter'), not CSS @page, so there's a single place
 // that controls the physical document dimensions.
-import '@fontsource/be-vietnam-pro/400.css';
-import '@fontsource/be-vietnam-pro/700.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/700.css';
 import type { ResumeEntryData } from '../data/resume';
 import { name, experience, education, skills, awards, contact } from '../data/resume';
 
@@ -115,7 +115,7 @@ const sections: { label: string; entries: ResumeEntryData[] }[] = [
     padding: 0;
     background: #ffffff;
     color: #0a0a0a;
-    font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+    font-family: 'IBM Plex Mono', system-ui, monospace;
     -webkit-font-smoothing: antialiased;
     font-weight: 400;
   }

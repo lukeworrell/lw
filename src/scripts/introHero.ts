@@ -37,6 +37,7 @@
 // (see mobileIntro.ts).
 
 import { isMobile } from './isMobile';
+import { playWipe, resetWipe, getWipeMs } from './wipe';
 
 // Browsers restore the previous scroll position on a plain reload by
 // default (history.scrollRestoration === 'auto') — landing scrolled deep
@@ -101,13 +102,24 @@ if (!isMobile() && intro && spacer && target) {
   // Soft-crossfades through the curated hero images on a timer, looping
   // forever — purely ambient, never advances the page on its own. Runs
   // only while actually sitting at the top (p===0, see update() below).
+  // Not a plain setInterval: a wipe frame (see wipe.ts) needs to hold for
+  // its own wipeMs (5000 by default) rather than the regular interval, so
+  // each step reschedules itself with whichever delay its own
+  // just-activated frame calls for.
   const HERO_INTERVAL_MS = 3500;
   const heroFrames = Array.from(intro.querySelectorAll<HTMLElement>('.gallery__frame'));
   let heroIndex = 0;
-  let heroTimer: ReturnType<typeof setInterval> | undefined;
+  let heroTimer: ReturnType<typeof setTimeout> | undefined;
 
   function showHeroFrame(i: number) {
-    heroFrames.forEach((frame, idx) => frame.classList.toggle('is-active', idx === i));
+    heroFrames.forEach((frame, idx) => {
+      const active = idx === i;
+      frame.classList.toggle('is-active', active);
+      if (frame.querySelector('[data-wipe]')) {
+        if (active) playWipe(frame);
+        else resetWipe(frame);
+      }
+    });
   }
 
   function advanceHero() {
@@ -115,13 +127,21 @@ if (!isMobile() && intro && spacer && target) {
     showHeroFrame(heroIndex);
   }
 
+  function scheduleNextHero() {
+    const delay = getWipeMs(heroFrames[heroIndex]) ?? HERO_INTERVAL_MS;
+    heroTimer = setTimeout(() => {
+      advanceHero();
+      scheduleNextHero();
+    }, delay);
+  }
+
   function startHeroCycle() {
     if (heroTimer || heroFrames.length <= 1) return;
-    heroTimer = setInterval(advanceHero, HERO_INTERVAL_MS);
+    scheduleNextHero();
   }
 
   function stopHeroCycle() {
-    clearInterval(heroTimer);
+    clearTimeout(heroTimer);
     heroTimer = undefined;
   }
 

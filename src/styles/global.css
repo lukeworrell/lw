@@ -1,5 +1,5 @@
-@import '@fontsource/be-vietnam-pro/400.css';
-@import '@fontsource/be-vietnam-pro/700.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/700.css';
 
 /* ---- Design tokens -------------------------------------------------- */
 /* Small, deliberate scale. Every size on the site is one of these. */
@@ -8,7 +8,7 @@
   --color-fg: #0a0a0a;
   --color-fg-muted: #6b6b6b;
 
-  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Mono', system-ui, monospace;
 
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --section-gap: clamp(4rem, 14vw, 9rem);

@@ -23,7 +23,7 @@ const projects = workCategories.flatMap((category) =>
 // there's no per-visit selection to make: introHero.ts's shrink
 // animation targets that same project's real gallery, fixed at load, and
 // cycles through these images on its own timer (see introHero.ts).
-const HERO_SLIDE_NUMBERS = [1, 2, 3, 6, 7];
+const HERO_SLIDE_NUMBERS = [1, 2, 3, 13, 14, 15, 17];
 const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.images[slideNumber - 1]);
 ---
 
@@ -48,6 +48,53 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
             <img src={img.gif} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" class="intro__image" />
           ) : 'video' in img ? (
             <video src={img.video} aria-label="" class="intro__image" playsinline preload="metadata" />
+          ) : 'wipeFrom' in img ? (
+            // Same one-shot wipe as the real gallery (see wipe.ts,
+            // ProjectEntry.astro) — introHero.ts triggers this itself on
+            // its own auto-cycle timer instead of a gallery activation.
+            <div class="wipe" data-wipe data-wipe-ms={img.wipeMs ?? 5000}>
+              <Picture
+                src={img.wipeFrom}
+                alt=""
+                formats={['avif', 'webp']}
+                widths={[480, 800, 1200, 1600, 2000, 2400]}
+                sizes="100vw"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : undefined}
+                decoding="async"
+                class="intro__image wipe__layer wipe__layer--from"
+              />
+              <Picture
+                src={img.wipeTo}
+                alt=""
+                formats={['avif', 'webp']}
+                widths={[480, 800, 1200, 1600, 2000, 2400]}
+                sizes="100vw"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                class="intro__image wipe__layer wipe__layer--to"
+                data-wipe-to
+              />
+            </div>
+          ) : 'alternateA' in img ? (
+            // Not currently used in the hero's own curated set, but kept
+            // in sync with ProjectEntry.astro's `alternate` branch for
+            // type exhaustiveness (see content.config.ts) — projectGallery.ts's
+            // startAlternate only ever targets the real gallery's
+            // frames, not the hero's, so this would just sit on its first
+            // layer here if it were ever curated into the hero.
+            <div class="alternate">
+              <Picture
+                src={img.alternateA}
+                alt=""
+                formats={['avif', 'webp']}
+                widths={[480, 800, 1200, 1600, 2000, 2400]}
+                sizes="100vw"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                class="intro__image"
+              />
+            </div>
           ) : (
             <Picture
               src={img.src}
@@ -196,6 +243,26 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  /* Positioning context for a wipe hero frame's two stacked images (see
+     wipe.ts, ProjectEntry.astro's matching .wipe/.wipe__layer rules) —
+     <Picture>'s class prop lands on the inner <img>, not the <picture>
+     wrapper it generates, so the wrapper is sized/positioned by tag here
+     rather than through a class. */
+  .intro .wipe {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .intro .wipe picture {
+    position: absolute;
+    inset: 0;
+  }
+
+  .intro .wipe__layer--to {
+    clip-path: inset(0 100% 0 0);
   }
 
   .mobile-splash,

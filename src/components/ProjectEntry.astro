@@ -48,9 +48,13 @@ const firstImage = images[0];
 const ratio =
   'src' in firstImage
     ? firstImage.src.width / firstImage.src.height
-    : 'width' in firstImage && firstImage.width && firstImage.height
-      ? firstImage.width / firstImage.height
-      : 16 / 9;
+    : 'wipeFrom' in firstImage
+      ? firstImage.wipeFrom.width / firstImage.wipeFrom.height
+      : 'alternateA' in firstImage
+        ? firstImage.alternateA.width / firstImage.alternateA.height
+        : 'width' in firstImage && firstImage.width && firstImage.height
+          ? firstImage.width / firstImage.height
+          : 16 / 9;
 ---
 
 <article class="project" data-project data-slug={project.id} id={id} style={`--gallery-ratio: ${ratio}`}>
@@ -90,6 +94,63 @@ const ratio =
             // attributes here, since that's all driven by gallery
             // navigation instead of native video behavior.
             <video src={img.video} aria-label={img.alt} class="gallery__image" playsinline preload="metadata" />
+          ) : 'wipeFrom' in img ? (
+            // One-shot: projectGallery.ts clip-path-wipes the "to" layer
+            // over the "from" layer, left to right, over wipeMs (default
+            // 5000) the moment this slide becomes active — see
+            // content.config.ts's `wipe` union member.
+            <div class="wipe" data-wipe data-wipe-ms={img.wipeMs ?? 5000}>
+              <Picture
+                src={img.wipeFrom}
+                alt={img.alt}
+                formats={['avif', 'webp']}
+                widths={[480, 800, 1200, 1600, 2000]}
+                sizes="(max-width: 700px) 100vw, 80vw"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                class="gallery__image wipe__layer wipe__layer--from"
+              />
+              <Picture
+                src={img.wipeTo}
+                alt=""
+                formats={['avif', 'webp']}
+                widths={[480, 800, 1200, 1600, 2000]}
+                sizes="(max-width: 700px) 100vw, 80vw"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                class="gallery__image wipe__layer wipe__layer--to"
+                data-wipe-to
+              />
+            </div>
+          ) : 'alternateA' in img ? (
+            // Loops forever, no click needed, while this slide is active
+            // — projectGallery.ts crossfades between the two layers every
+            // alternateMs (default 2500). See content.config.ts's
+            // `alternate` union member.
+            <div class="alternate" data-alternate data-alternate-ms={img.alternateMs ?? 2500}>
+              <Picture
+                src={img.alternateA}
+                alt={img.alt}
+                formats={['avif', 'webp']}
+                widths={[480, 800, 1200, 1600, 2000]}
+                sizes="(max-width: 700px) 100vw, 80vw"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                class="gallery__image alternate__layer is-alternate-active"
+                data-alternate-frame="0"
+              />
+              <Picture
+                src={img.alternateB}
+                alt=""
+                formats={['avif', 'webp']}
+                widths={[480, 800, 1200, 1600, 2000]}
+                sizes="(max-width: 700px) 100vw, 80vw"
+                loading="lazy"
+                decoding="async"
+                class="gallery__image alternate__layer"
+                data-alternate-frame="1"
+              />
+            </div>
           ) : (
             <Picture
               src={img.src}
@@ -149,6 +210,55 @@ const ratio =
                 playsinline
                 preload="metadata"
               />
+            ) : 'wipeFrom' in img ? (
+              <div class="wipe" data-wipe data-wipe-ms={img.wipeMs ?? 5000}>
+                <Picture
+                  src={img.wipeFrom}
+                  alt={img.alt}
+                  formats={['avif', 'webp']}
+                  widths={[480, 800, 1200, 1600, 2000]}
+                  sizes="100vw"
+                  loading="lazy"
+                  decoding="async"
+                  class="gallery__image gallery__image--contain wipe__layer wipe__layer--from"
+                />
+                <Picture
+                  src={img.wipeTo}
+                  alt=""
+                  formats={['avif', 'webp']}
+                  widths={[480, 800, 1200, 1600, 2000]}
+                  sizes="100vw"
+                  loading="lazy"
+                  decoding="async"
+                  class="gallery__image gallery__image--contain wipe__layer wipe__layer--to"
+                  data-wipe-to
+                />
+              </div>
+            ) : 'alternateA' in img ? (
+              <div class="alternate" data-alternate data-alternate-ms={img.alternateMs ?? 2500}>
+                <Picture
+                  src={img.alternateA}
+                  alt={img.alt}
+                  formats={['avif', 'webp']}
+                  widths={[480, 800, 1200, 1600, 2000]}
+                  sizes="100vw"
+                  loading="lazy"
+                  decoding="async"
+                  class="gallery__image gallery__image--contain alternate__layer is-alternate-active"
+                  data-alternate-frame="0"
+                />
+                <Picture
+                  src={img.alternateB}
+                  alt=""
+                  formats={['avif', 'webp']}
+                  widths={[480, 800, 1200, 1600, 2000]}
+                  sizes="100vw"
+                  loading="lazy"
+                  decoding="async"
+                  class="gallery__image gallery__image--contain alternate__layer"
+                  data-alternate-frame="1"
+                />
+              </div>
             ) : (
               <Picture
                 src={img.src}
@@ -340,6 +450,41 @@ const ratio =
        images use .gallery__image--contain below, which overrides width/
        height to auto and so never letterboxes in the first place. */
     object-position: left center;
+  }
+
+  /* Shared positioning context for a `wipe`/`alternate` composite slide's
+     two stacked images (see content.config.ts and projectGallery.ts) —
+     sized the same way .gallery__frame picture already is, for the same
+     circular-percentage reason explained on that rule above. */
+  .wipe,
+  .alternate {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .wipe picture,
+  .alternate picture {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Clipped to nothing until projectGallery.ts's/introHero.ts's one-shot
+     reveal animates this open left-to-right over the slide's own wipeMs
+     the moment it becomes active. */
+  .wipe__layer--to {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  /* Only one visible at a time — projectGallery.ts/introHero.ts crossfade
+     between the two on a timer (alternateMs) while this slide is active. */
+  .alternate__layer {
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  .alternate__layer.is-alternate-active {
+    opacity: 1;
   }
 
   /* One-off request for Modular Housing's four physical-model photos
