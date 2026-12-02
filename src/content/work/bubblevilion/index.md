@@ -1,7 +1,9 @@
 ---
 title: '"Bubble-vilion"'
 year: 2026
-meta: "Texas A&M | ARCH 406 | Summer 2026"
+meta: |-
+  Texas A&M | ARCH 406 |
+  Summer 2026
 category: internship
 description: >
   A mini project within the College of Architecture studio — an inflatable,

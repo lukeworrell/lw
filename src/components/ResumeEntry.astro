@@ -51,6 +51,7 @@ const { subject, qualifier, date, bullets = [] } = Astro.props;
   .entry__subject {
     /* Same size as the qualifier below it and the date beside it —
        weight and color are what distinguish them, not size. */
+    font-family: var(--font-heading);
     font-size: calc(var(--fs-lead) * 1.7);
     font-weight: 700;
     color: var(--color-fg);

@@ -1,7 +1,9 @@
 ---
 title: "College of Architecture"
 year: 2026
-meta: "Texas A&M | ARCH 406 | Summer 2026"
+meta: |-
+  Texas A&M | ARCH 406 |
+  Summer 2026
 category: undergraduate
 description: >
   A speculative mixed-use housing block investigating shared circulation

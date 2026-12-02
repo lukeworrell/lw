@@ -1,7 +1,9 @@
 ---
 title: "Work Samples"
 year: 2025
-meta: "ZCA | Architectural Intern | 2025 - 2026"
+meta: |-
+  ZCA | Architectural Intern |
+  2025 - 2026
 category: internship
 description: >
   A collection of renderings and presentation work produced during my time

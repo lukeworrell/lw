@@ -4,7 +4,9 @@ title: "Cymatic Ceiling"
 # Aparkment (internship, year 2025.75) within the "internship" bucket —
 # see aparkment/index.md for the same fractional-year ordering trick.
 year: 2025.9
-meta: "At Home | Grasshopper Study | Summer 2026"
+meta: |-
+  A Jazz Studio | Grasshopper Study |
+  Summer 2026
 category: internship
 description: >
   A Grasshopper-driven study of a sound-responsive ceiling surface, its

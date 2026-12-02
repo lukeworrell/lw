@@ -53,18 +53,16 @@ const work = defineCollection({
             video: z.string(),
             alt: z.string(),
           }),
-          // A one-shot "wipe" slide: two full-quality images (not a gif,
-          // so neither loses quality to a limited color palette) stacked
-          // in place, where `to` sweeps left-to-right over `from` via
-          // clip-path the moment this slide becomes active (see
-          // projectGallery.ts/introHero.ts), settling on `to` and staying
-          // there — not a loop, and it doesn't replay until the slide is
-          // revisited. wipeMs defaults to 5000 (ProjectEntry.astro).
+          // A "wipe" slide: two full-quality images (not a gif, so
+          // neither loses quality to a limited color palette), cycling
+          // between them with a slow blurred cross-dissolve and a hold on
+          // each end — the whole cycle is a fixed @keyframes animation in
+          // ProjectEntry.astro (see wipe.ts, which just starts/stops it),
+          // not something per-slide configurable here.
           z.object({
             wipeFrom: image(),
             wipeTo: image(),
             alt: z.string(),
-            wipeMs: z.number().optional(),
           }),
           // A two-image slide that silently alternates forever while
           // active, no click needed — unlike `gif` above, each image

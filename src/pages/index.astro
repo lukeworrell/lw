@@ -49,10 +49,11 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
           ) : 'video' in img ? (
             <video src={img.video} aria-label="" class="intro__image" playsinline preload="metadata" />
           ) : 'wipeFrom' in img ? (
-            // Same one-shot wipe as the real gallery (see wipe.ts,
-            // ProjectEntry.astro) — introHero.ts triggers this itself on
-            // its own auto-cycle timer instead of a gallery activation.
-            <div class="wipe" data-wipe data-wipe-ms={img.wipeMs ?? 5000}>
+            // Same spring/winter wipe as the real gallery (see wipe.ts,
+            // ProjectEntry.astro) but the one-shot variant — introHero.ts
+            // starts it on activation and advances to the next hero slide
+            // itself once it finishes, rather than looping back to spring.
+            <div class="wipe" data-wipe>
               <Picture
                 src={img.wipeFrom}
                 alt=""
@@ -73,7 +74,6 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
                 loading={i === 0 ? 'eager' : 'lazy'}
                 decoding="async"
                 class="intro__image wipe__layer wipe__layer--to"
-                data-wipe-to
               />
             </div>
           ) : 'alternateA' in img ? (
@@ -261,8 +261,45 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
     inset: 0;
   }
 
+  /* Hero-only one-shot variant of the same spring/winter dissolve as the
+     real gallery (see ProjectEntry.astro's matching .wipe rules, which
+     also define the looping variant this page never uses) — duplicated
+     here rather than shared since Astro scopes each file's <style> on
+     its own. 3s hold on spring, 6s blurred dissolve to winter, 3s hold
+     on winter = 12s, then introHero.ts's 'animationend' listener
+     advances to the next hero slide. */
   .intro .wipe__layer--to {
-    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+  }
+
+  @keyframes wipe-blur-once {
+    0%,
+    25%,
+    100% {
+      filter: blur(0);
+    }
+    50% {
+      filter: blur(20px);
+    }
+  }
+
+  @keyframes wipe-reveal-once {
+    0%,
+    25% {
+      opacity: 0;
+    }
+    75%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  .intro .wipe.is-cycling-once {
+    animation: wipe-blur-once 12000ms linear forwards;
+  }
+
+  .intro .wipe.is-cycling-once .wipe__layer--to {
+    animation: wipe-reveal-once 12000ms linear forwards;
   }
 
   .mobile-splash,
@@ -317,6 +354,7 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
       transform: translateY(-50%);
       margin: 0;
       white-space: nowrap;
+      font-family: var(--font-heading);
       font-size: clamp(1.1rem, 5vw, 1.5rem);
       font-weight: 700;
       color: var(--color-fg);

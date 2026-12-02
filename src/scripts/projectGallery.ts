@@ -30,7 +30,7 @@
 //     for desktop, where clicking its zones still works normally.
 
 import { isMobile } from './isMobile';
-import { playWipe, resetWipe } from './wipe';
+import { startWipeLoop, stopWipe } from './wipe';
 
 function isMobileCarousel(gallery: Element): boolean {
   return isMobile() && gallery.closest('[data-slideshow]') === null;
@@ -103,8 +103,8 @@ function setIndex(gallery: Element, index: number, loop: boolean) {
       }
     }
     if (frame.querySelector('[data-wipe]')) {
-      if (active) playWipe(frame);
-      else resetWipe(frame);
+      if (active) startWipeLoop(frame);
+      else stopWipe(frame);
     }
     if (frame.querySelector('[data-alternate]')) {
       if (active) startAlternate(frame);

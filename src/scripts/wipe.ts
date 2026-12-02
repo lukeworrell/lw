@@ -1,37 +1,51 @@
-// Shared by projectGallery.ts (the real per-project gallery) and
-// introHero.ts (the homepage hero) — both drive the same one-shot `wipe`
-// composite slide (see content.config.ts), just on different triggers
-// (gallery navigation vs. the hero's own auto-cycle timer).
+// Drives the `wipe` composite slide's spring/winter cycle (see
+// content.config.ts, ProjectEntry.astro's .wipe/.wipe__layer CSS, which
+// owns the actual animation as @keyframes) — a slow, blurred cross-
+// dissolve between two images, holding a few seconds on each end rather
+// than a hard edge sweeping across. This file just starts/stops the
+// right animation class; the timing itself lives entirely in CSS so the
+// real gallery and the homepage hero can't drift out of sync with it.
+//
+// Two variants, same visual language, different endings:
+//  - The real gallery (startWipeLoop) loops forever while the slide
+//    stays active: spring -> winter -> spring -> ... (.is-cycling).
+//  - The homepage hero (startWipeOnce) plays through to winter exactly
+//    once and holds there (.is-cycling-once) — introHero.ts listens for
+//    this animation's 'animationend' to know when to advance to the next
+//    hero slide, rather than looping back to spring itself.
 
-export function resetWipe(frame: ParentNode) {
-  const to = frame.querySelector<HTMLElement>('[data-wipe-to]');
-  if (!to) return;
-  to.style.transition = 'none';
-  to.style.clipPath = 'inset(0 100% 0 0)';
+function getWipe(frame: ParentNode): HTMLElement | null {
+  return frame.querySelector<HTMLElement>('[data-wipe]');
 }
 
-export function playWipe(frame: ParentNode) {
-  const wipe = frame.querySelector<HTMLElement>('[data-wipe]');
-  const to = frame.querySelector<HTMLElement>('[data-wipe-to]');
-  if (!wipe || !to) return;
-  const ms = getWipeMs(frame) ?? 5000;
-  resetWipe(frame);
-  // Force the reset above to actually paint before starting the real
-  // transition — otherwise the browser can coalesce "snap back clipped"
-  // and "animate open" into the same paint and skip straight to the end
-  // state instead of actually wiping.
-  void to.offsetWidth;
-  requestAnimationFrame(() => {
-    to.style.transition = `clip-path ${ms}ms linear`;
-    to.style.clipPath = 'inset(0 0% 0 0)';
-  });
+export function startWipeLoop(frame: ParentNode) {
+  const wipe = getWipe(frame);
+  if (!wipe) return;
+  wipe.classList.remove('is-cycling', 'is-cycling-once');
+  // Force the removal above to actually apply before re-adding the
+  // class, so re-activating an already-cycling slide restarts the
+  // animation from spring instead of the browser treating "remove then
+  // immediately re-add the same class" as a no-op.
+  void wipe.offsetWidth;
+  wipe.classList.add('is-cycling');
 }
 
-// Null when this frame isn't a wipe slide at all — distinct from "wipe
-// slide with no explicit wipeMs," which still has a real duration (the
-// default below) and shouldn't be confused with "not a wipe."
-export function getWipeMs(frame: ParentNode): number | null {
-  const wipe = frame.querySelector<HTMLElement>('[data-wipe]');
-  if (!wipe) return null;
-  return Number(wipe.dataset.wipeMs) || 5000;
+export function startWipeOnce(frame: ParentNode) {
+  const wipe = getWipe(frame);
+  if (!wipe) return;
+  wipe.classList.remove('is-cycling', 'is-cycling-once');
+  void wipe.offsetWidth;
+  wipe.classList.add('is-cycling-once');
+}
+
+export function stopWipe(frame: ParentNode) {
+  getWipe(frame)?.classList.remove('is-cycling', 'is-cycling-once');
+}
+
+// Null when this frame isn't a wipe slide at all — lets introHero.ts
+// tell "not a wipe" apart from "a wipe slide, but I don't have its
+// element yet," and attach its 'animationend' listener directly to the
+// right element rather than re-querying for it.
+export function getWipeElement(frame: ParentNode): HTMLElement | null {
+  return getWipe(frame);
 }

@@ -37,7 +37,7 @@
 // (see mobileIntro.ts).
 
 import { isMobile } from './isMobile';
-import { playWipe, resetWipe, getWipeMs } from './wipe';
+import { startWipeOnce, stopWipe, getWipeElement } from './wipe';
 
 // Browsers restore the previous scroll position on a plain reload by
 // default (history.scrollRestoration === 'auto') — landing scrolled deep
@@ -102,22 +102,24 @@ if (!isMobile() && intro && spacer && target) {
   // Soft-crossfades through the curated hero images on a timer, looping
   // forever — purely ambient, never advances the page on its own. Runs
   // only while actually sitting at the top (p===0, see update() below).
-  // Not a plain setInterval: a wipe frame (see wipe.ts) needs to hold for
-  // its own wipeMs (5000 by default) rather than the regular interval, so
-  // each step reschedules itself with whichever delay its own
-  // just-activated frame calls for.
+  // Not a plain setInterval: a wipe frame (see wipe.ts) plays through its
+  // own spring-to-winter cycle once (CSS-timed, not this file's business
+  // how long that takes) and only then should the hero move on — so each
+  // step reschedules itself, either a plain timer or a wait for that
+  // frame's own 'animationend', instead of a single fixed interval.
   const HERO_INTERVAL_MS = 3500;
   const heroFrames = Array.from(intro.querySelectorAll<HTMLElement>('.gallery__frame'));
   let heroIndex = 0;
   let heroTimer: ReturnType<typeof setTimeout> | undefined;
+  let heroWipeListener: { el: HTMLElement; fn: () => void } | undefined;
 
   function showHeroFrame(i: number) {
     heroFrames.forEach((frame, idx) => {
       const active = idx === i;
       frame.classList.toggle('is-active', active);
       if (frame.querySelector('[data-wipe]')) {
-        if (active) playWipe(frame);
-        else resetWipe(frame);
+        if (active) startWipeOnce(frame);
+        else stopWipe(frame);
       }
     });
   }
@@ -128,21 +130,34 @@ if (!isMobile() && intro && spacer && target) {
   }
 
   function scheduleNextHero() {
-    const delay = getWipeMs(heroFrames[heroIndex]) ?? HERO_INTERVAL_MS;
-    heroTimer = setTimeout(() => {
-      advanceHero();
-      scheduleNextHero();
-    }, delay);
+    const wipeEl = getWipeElement(heroFrames[heroIndex]);
+    if (wipeEl) {
+      const fn = () => {
+        advanceHero();
+        scheduleNextHero();
+      };
+      wipeEl.addEventListener('animationend', fn, { once: true });
+      heroWipeListener = { el: wipeEl, fn };
+    } else {
+      heroTimer = setTimeout(() => {
+        advanceHero();
+        scheduleNextHero();
+      }, HERO_INTERVAL_MS);
+    }
   }
 
   function startHeroCycle() {
-    if (heroTimer || heroFrames.length <= 1) return;
+    if (heroTimer || heroWipeListener || heroFrames.length <= 1) return;
     scheduleNextHero();
   }
 
   function stopHeroCycle() {
     clearTimeout(heroTimer);
     heroTimer = undefined;
+    if (heroWipeListener) {
+      heroWipeListener.el.removeEventListener('animationend', heroWipeListener.fn);
+      heroWipeListener = undefined;
+    }
   }
 
   // Whichever hero image was showing at the moment you moved on is the
@@ -217,6 +232,14 @@ if (!isMobile() && intro && spacer && target) {
   intro.addEventListener('click', () => goToFirstProject());
 
   measure();
+  // Frame 0 is already marked is-active server-side (see index.astro) —
+  // but nothing has actually started its wipe/alternate animation yet,
+  // so without this, a wipe frame 0 would never fire the 'animationend'
+  // scheduleNextHero is about to wait on, and the hero would sit stuck on
+  // it forever. showHeroFrame re-toggling the same is-active state it
+  // already has is harmless; starting its animation for real is the part
+  // that matters.
+  showHeroFrame(heroIndex);
   startHeroCycle();
   update();
 
