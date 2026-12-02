@@ -1,8 +1,8 @@
 // Drives the `wipe` composite slide's spring/winter cycle (see
 // content.config.ts, ProjectEntry.astro's .wipe/.wipe__layer CSS, which
-// owns the actual animation as @keyframes) — a slow, blurred cross-
-// dissolve between two images, holding a few seconds on each end rather
-// than a hard edge sweeping across. This file just starts/stops the
+// owns the actual animation as @keyframes) — a soft, wide-feathered mask
+// wipe between two images, holding a few seconds on each end rather than
+// an abrupt hard edge sweeping across. This file just starts/stops the
 // right animation class; the timing itself lives entirely in CSS so the
 // real gallery and the homepage hero can't drift out of sync with it.
 //

@@ -95,7 +95,7 @@ const ratio =
             // navigation instead of native video behavior.
             <video src={img.video} aria-label={img.alt} class="gallery__image" playsinline preload="metadata" />
           ) : 'wipeFrom' in img ? (
-            // A slow, blurred spring/winter cross-dissolve, looping
+            // A soft, wide-feathered spring/winter wipe, looping
             // forever while this slide is active — see wipe.ts
             // (startWipeLoop) and this file's .wipe @keyframes below.
             // content.config.ts's `wipe` union member.
@@ -475,91 +475,93 @@ const ratio =
 
   /* Spring/winter cycle for a `wipe` slide (see wipe.ts, which just
      toggles .is-cycling/.is-cycling-once below): hold on spring, a slow
-     blurred cross-dissolve to winter, hold on winter, then — looping, for
-     the real gallery — the same blurred dissolve back to spring. Two
-     animations in lockstep on the same duration/timing: the blur lives on
-     the wrapper (blurring both layers together, so the dissolve reads as
-     soft/blended rather than a hard edge), the opacity crossfade on the
-     "to" layer alone, since "from" just sits underneath at a constant
-     opacity for "to" to fade in and out over.
-     3s hold, 6s dissolve, 3s hold, 6s dissolve back = 18s per loop:
-     0–16.667% hold spring, 16.667–50% dissolve (blur peaks at the
-     33.333% midpoint), 50–66.667% hold winter, 66.667–100% dissolve back
-     (blur peaks at 83.333%). */
+     soft-edged wipe to winter, hold on winter, then — looping, for the
+     real gallery — the same wipe back to spring. A real mask-image wipe,
+     not a hard clip-path edge or a page-wide blur filter: the "to"
+     layer's own mask has a very wide (~65% of the image's width) feather
+     built into the gradient itself, and animating mask-position just
+     slides that fixed gradient across — so what's actually moving is a
+     wide soft-edged band, fading the new image in ahead of it and out
+     behind it, not a blurred image or a sharp line.
+     mask-size is 3x the element's own width, so only a third of the
+     gradient below is ever "in frame" at once — at mask-position 100%
+     that visible third sits entirely in the gradient's transparent end
+     (to fully hidden, showing spring); at 0% it sits entirely in the
+     opaque end (to fully revealed, winter); in between, the soft band
+     itself is what's passing through frame.
+     2.3s hold, 4.5s wipe (ease-in-out, not linear — a wipe should ease
+     into and out of its motion, not move at a constant rate), 2.3s hold,
+     4.5s wipe back = 13.6s per loop: 0–16.912% hold spring, 16.912–50%
+     wipe to winter, 50–66.912% hold winter, 66.912–100% wipe back. */
   .wipe__layer--to {
-    opacity: 0;
+    mask-image: linear-gradient(to right, black 0%, black 39.167%, transparent 60.833%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, black 0%, black 39.167%, transparent 60.833%, transparent 100%);
+    mask-repeat: no-repeat;
+    -webkit-mask-repeat: no-repeat;
+    mask-size: 300% 100%;
+    -webkit-mask-size: 300% 100%;
+    mask-position: 100% 0;
+    -webkit-mask-position: 100% 0;
   }
 
-  @keyframes wipe-blur {
-    0%,
-    16.667%,
-    66.667%,
+  @keyframes wipe-sweep {
+    0% {
+      mask-position: 100% 0;
+      -webkit-mask-position: 100% 0;
+      animation-timing-function: ease-in-out;
+    }
+    16.912% {
+      mask-position: 100% 0;
+      -webkit-mask-position: 100% 0;
+      animation-timing-function: ease-in-out;
+    }
+    50% {
+      mask-position: 0% 0;
+      -webkit-mask-position: 0% 0;
+      animation-timing-function: ease-in-out;
+    }
+    66.912% {
+      mask-position: 0% 0;
+      -webkit-mask-position: 0% 0;
+      animation-timing-function: ease-in-out;
+    }
     100% {
-      filter: blur(0);
+      mask-position: 100% 0;
+      -webkit-mask-position: 100% 0;
     }
-    33.333%,
-    83.333% {
-      filter: blur(20px);
-    }
-  }
-
-  @keyframes wipe-reveal {
-    0%,
-    16.667% {
-      opacity: 0;
-    }
-    50%,
-    66.667% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-    }
-  }
-
-  .wipe.is-cycling {
-    animation: wipe-blur 18000ms linear infinite;
   }
 
   .wipe.is-cycling .wipe__layer--to {
-    animation: wipe-reveal 18000ms linear infinite;
+    animation: wipe-sweep 13600ms linear infinite;
   }
 
-  /* Hero-only one-shot variant (see introHero.ts): the same dissolve to
-     winter, but stopping there — 3s hold, 6s dissolve, 3s hold = 12s,
+  /* Hero-only one-shot variant (see introHero.ts): the same wipe to
+     winter, but stopping there — 2.3s hold, 4.5s wipe, 2.3s hold = 9.1s,
      then introHero.ts advances to the next hero slide itself rather than
-     dissolving back. animation-fill-mode: forwards holds the end state
-     (no blur, fully on winter) once it finishes, until .is-cycling-once
-     is removed (see wipe.ts's startWipeLoop/stopWipe, called the next
-     time this slide is (de)activated). */
-  @keyframes wipe-blur-once {
-    0%,
-    25%,
+     wiping back. animation-fill-mode: forwards holds the end state
+     (fully revealed, winter) once it finishes, until .is-cycling-once is
+     removed (see wipe.ts's startWipeLoop/stopWipe, called the next time
+     this slide is (de)activated). */
+  @keyframes wipe-sweep-once {
+    0% {
+      mask-position: 100% 0;
+      -webkit-mask-position: 100% 0;
+      animation-timing-function: ease-in-out;
+    }
+    25.275% {
+      mask-position: 100% 0;
+      -webkit-mask-position: 100% 0;
+      animation-timing-function: ease-in-out;
+    }
+    74.725%,
     100% {
-      filter: blur(0);
+      mask-position: 0% 0;
+      -webkit-mask-position: 0% 0;
     }
-    50% {
-      filter: blur(20px);
-    }
-  }
-
-  @keyframes wipe-reveal-once {
-    0%,
-    25% {
-      opacity: 0;
-    }
-    75%,
-    100% {
-      opacity: 1;
-    }
-  }
-
-  .wipe.is-cycling-once {
-    animation: wipe-blur-once 12000ms linear forwards;
   }
 
   .wipe.is-cycling-once .wipe__layer--to {
-    animation: wipe-reveal-once 12000ms linear forwards;
+    animation: wipe-sweep-once 9100ms linear forwards;
   }
 
   /* Only one visible at a time — projectGallery.ts/introHero.ts crossfade

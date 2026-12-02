@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Season Transition — demo</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 2.5rem 1.5rem 4rem;
+        background: #f4f4f2;
+        font-family: system-ui, sans-serif;
+        color: #111;
+      }
+
+      h1 {
+        font-size: 1.1rem;
+        margin: 0 0 0.25rem;
+      }
+
+      .intro {
+        max-width: 640px;
+        color: #555;
+        font-size: 0.9rem;
+        margin: 0 0 2.5rem;
+      }
+
+      .demo {
+        max-width: 960px;
+        margin: 0 auto 3rem;
+      }
+
+      .demo__label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin: 0 0 0.4rem;
+      }
+
+      .demo__note {
+        font-size: 0.8rem;
+        color: #666;
+        margin: 0.5rem 0 0;
+      }
+
+      season-transition {
+        border-radius: 4px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Season transition — reusable component demo</h1>
+    <p class="intro">
+      Three trigger modes, same image pair and settings otherwise. Reload the page (or scroll the "view" one out and
+      back into frame) to replay. Try your OS's reduce-motion setting to see the fallback: instant swap, no snow.
+    </p>
+
+    <div class="demo">
+      <p class="demo__label">1. trigger="view" — plays once, automatically, the first time it scrolls into view</p>
+      <season-transition
+        before-src="/season-transition/summer.jpg"
+        after-src="/season-transition/winter.jpg"
+        label="Street approach"
+        after-label="Winter"
+        delay="2300"
+        duration="4500"
+        feather="0.65"
+        trigger="view"
+      ></season-transition>
+      <p class="demo__note">delay=2300ms, duration=4500ms, feather=0.65 (~65% of the image width)</p>
+    </div>
+
+    <div class="demo">
+      <p class="demo__label">2. trigger="hover" — forward on mouseenter, reverses back to summer on mouseleave</p>
+      <season-transition
+        before-src="/season-transition/summer.jpg"
+        after-src="/season-transition/winter.jpg"
+        label="Street approach"
+        after-label="Winter"
+        duration="1800"
+        feather="0.65"
+        trigger="hover"
+      ></season-transition>
+      <p class="demo__note">duration shortened to 1800ms here — a hover toggle reads better quick</p>
+    </div>
+
+    <div class="demo">
+      <p class="demo__label">3. trigger="click" — toggles forward/backward on every click</p>
+      <season-transition
+        before-src="/season-transition/summer.jpg"
+        after-src="/season-transition/winter.jpg"
+        label="Street approach"
+        after-label="Winter"
+        duration="3000"
+        feather="0.4"
+        trigger="click"
+      ></season-transition>
+      <p class="demo__note">feather narrowed to 0.4 here, just to show it's adjustable — click to toggle</p>
+    </div>
+
+    <script src="/season-transition/season-transition.js"></script>
+  </body>
+</html>

@@ -261,45 +261,44 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
     inset: 0;
   }
 
-  /* Hero-only one-shot variant of the same spring/winter dissolve as the
-     real gallery (see ProjectEntry.astro's matching .wipe rules, which
-     also define the looping variant this page never uses) — duplicated
-     here rather than shared since Astro scopes each file's <style> on
-     its own. 3s hold on spring, 6s blurred dissolve to winter, 3s hold
-     on winter = 12s, then introHero.ts's 'animationend' listener
-     advances to the next hero slide. */
+  /* Hero-only one-shot variant of the same spring/winter wipe as the real
+     gallery (see ProjectEntry.astro's matching .wipe rules — the mask
+     geometry/animation comment there explains the technique in full;
+     duplicated here rather than shared since Astro scopes each file's
+     <style> on its own). 2.3s hold on spring, 4.5s soft wipe to winter
+     (ease-in-out), 2.3s hold on winter = 9.1s, then introHero.ts's
+     'animationend' listener advances to the next hero slide. */
   .intro .wipe__layer--to {
-    opacity: 0;
+    mask-image: linear-gradient(to right, black 0%, black 39.167%, transparent 60.833%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, black 0%, black 39.167%, transparent 60.833%, transparent 100%);
+    mask-repeat: no-repeat;
+    -webkit-mask-repeat: no-repeat;
+    mask-size: 300% 100%;
+    -webkit-mask-size: 300% 100%;
+    mask-position: 100% 0;
+    -webkit-mask-position: 100% 0;
   }
 
-  @keyframes wipe-blur-once {
-    0%,
-    25%,
+  @keyframes wipe-sweep-once {
+    0% {
+      mask-position: 100% 0;
+      -webkit-mask-position: 100% 0;
+      animation-timing-function: ease-in-out;
+    }
+    25.275% {
+      mask-position: 100% 0;
+      -webkit-mask-position: 100% 0;
+      animation-timing-function: ease-in-out;
+    }
+    74.725%,
     100% {
-      filter: blur(0);
+      mask-position: 0% 0;
+      -webkit-mask-position: 0% 0;
     }
-    50% {
-      filter: blur(20px);
-    }
-  }
-
-  @keyframes wipe-reveal-once {
-    0%,
-    25% {
-      opacity: 0;
-    }
-    75%,
-    100% {
-      opacity: 1;
-    }
-  }
-
-  .intro .wipe.is-cycling-once {
-    animation: wipe-blur-once 12000ms linear forwards;
   }
 
   .intro .wipe.is-cycling-once .wipe__layer--to {
-    animation: wipe-reveal-once 12000ms linear forwards;
+    animation: wipe-sweep-once 9100ms linear forwards;
   }
 
   .mobile-splash,
