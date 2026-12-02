@@ -803,8 +803,10 @@ const ratio =
 
   .slideshow__gallery {
     aspect-ratio: var(--gallery-ratio);
-    width: min(90vw, calc(82vh * var(--gallery-ratio)));
-    max-height: 82vh;
+    /* Was 90vw / 82vh — a smaller margin around the fullscreen photo so
+       the image itself reads larger. */
+    width: min(97vw, calc(92vh * var(--gallery-ratio)));
+    max-height: 92vh;
     cursor: default;
   }
 
