@@ -51,6 +51,8 @@ images:
     alt: "Interior rendering of the market hall's seating area"
   - src: "./int4.jpg"
     alt: "Interior rendering of the compost facility"
+  - gif: "/work/full-circle-market/elevations.gif"
+    alt: "Looping sequence of the market hall's west and east elevations"
   - gif: "/work/full-circle-market/compost.gif"
     alt: "Looping sequence showing the compost section and its process diagram"
   - src: "./int3.jpg"
