@@ -58,7 +58,8 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
                 src={img.wipeFrom}
                 alt=""
                 formats={['avif', 'webp']}
-                widths={[480, 800, 1200, 1600, 2000, 2400]}
+                quality="max"
+                widths={[480, 800, 1200, 1600, 2000, 2400, 2800]}
                 sizes="100vw"
                 loading={i === 0 ? 'eager' : 'lazy'}
                 fetchpriority={i === 0 ? 'high' : undefined}
@@ -69,7 +70,8 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
                 src={img.wipeTo}
                 alt=""
                 formats={['avif', 'webp']}
-                widths={[480, 800, 1200, 1600, 2000, 2400]}
+                quality="max"
+                widths={[480, 800, 1200, 1600, 2000, 2400, 2800]}
                 sizes="100vw"
                 loading={i === 0 ? 'eager' : 'lazy'}
                 decoding="async"
@@ -81,7 +83,8 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
               src={img.src}
               alt=""
               formats={['avif', 'webp']}
-              widths={[480, 800, 1200, 1600, 2000, 2400]}
+              quality="max"
+              widths={[480, 800, 1200, 1600, 2000, 2400, 2800]}
               sizes="100vw"
               loading={i === 0 ? 'eager' : 'lazy'}
               fetchpriority={i === 0 ? 'high' : undefined}
@@ -237,7 +240,19 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
     height: 100%;
   }
 
-  .intro .wipe picture {
+  /* Every hero frame's <picture> wrapper (wipe frames' two stacked ones,
+     and a plain still's single one) gets sized this way, not just the
+     wipe case — without it, a plain still's <picture> has no size of its
+     own (a flex item sized by content, per .gallery__frame's align-
+     items: center), so its .intro__image's width/height: 100% has
+     nothing real to resolve against and the image rendered at its
+     requested candidate's own pixel size instead of stretching to fill
+     the frame — full-bleed cover only worked by accident on viewports
+     narrower than that. Absolutely positioning it against .gallery__frame
+     (a wipe's own two layers instead resolve against .wipe just above,
+     their own nearer positioned ancestor) gives it a real, definite box
+     to fill. */
+  .intro .gallery__frame picture {
     position: absolute;
     inset: 0;
   }
