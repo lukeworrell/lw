@@ -431,10 +431,10 @@ const ratio =
      (to fully hidden, showing spring); at 0% it sits entirely in the
      opaque end (to fully revealed, winter); in between, the soft band
      itself is what's passing through frame.
-     1.8s hold, 9s wipe (ease-in-out, not linear — a wipe should ease
+     1.8s hold, 6s wipe (ease-in-out, not linear — a wipe should ease
      into and out of its motion, not move at a constant rate), 1.8s hold,
-     9s wipe back = 21.6s per loop: 0–8.333% hold spring, 8.333–50% wipe
-     to winter, 50–58.333% hold winter, 58.333–100% wipe back. */
+     6s wipe back = 15.6s per loop: 0–11.538% hold spring, 11.538–50%
+     wipe to winter, 50–61.538% hold winter, 61.538–100% wipe back. */
   .wipe__layer--to {
     mask-image: linear-gradient(to right, black 0%, black 39.167%, transparent 60.833%, transparent 100%);
     -webkit-mask-image: linear-gradient(to right, black 0%, black 39.167%, transparent 60.833%, transparent 100%);
@@ -452,7 +452,7 @@ const ratio =
       -webkit-mask-position: 100% 0;
       animation-timing-function: ease-in-out;
     }
-    8.333% {
+    11.538% {
       mask-position: 100% 0;
       -webkit-mask-position: 100% 0;
       animation-timing-function: ease-in-out;
@@ -462,7 +462,7 @@ const ratio =
       -webkit-mask-position: 0% 0;
       animation-timing-function: ease-in-out;
     }
-    58.333% {
+    61.538% {
       mask-position: 0% 0;
       -webkit-mask-position: 0% 0;
       animation-timing-function: ease-in-out;
@@ -474,7 +474,7 @@ const ratio =
   }
 
   .wipe.is-cycling .wipe__layer--to {
-    animation: wipe-sweep 21600ms linear infinite;
+    animation: wipe-sweep 15600ms linear infinite;
   }
 
   /* One-off request for Modular Housing's four physical-model photos
