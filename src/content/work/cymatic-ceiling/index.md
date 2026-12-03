@@ -28,7 +28,7 @@ images:
   - video: "/work/cymatic-ceiling/probes-detail.mp4"
     alt: "Video detail of the translucent membrane and probe field driving the cymatic pattern, with audio"
   - gif: "/work/cymatic-ceiling/grasshopper-study.gif"
-    alt: "Looping Grasshopper study of the ceiling's wave-form geometry across four parametric iterations"
+    alt: "Looping sequence of four statement slides describing the installation's sound-driven cymatic wave technology"
   - gif: "/work/cymatic-ceiling/panel-module-study.gif"
     alt: "Looping isometric study of a single cymatic panel module across four states"
 ---
