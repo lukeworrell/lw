@@ -41,7 +41,7 @@ export const education: ResumeEntryData[] = [
   {
     subject: 'Bachelor of Science in Architecture',
     qualifier: 'Texas A&M University',
-    date: 'Graduating December 2026',
+    date: 'August 2023 – December 2026',
     bullets: ['GPA 3.96', 'Charles F. Dean Memorial Scholarship, College of Architecture (2024)'],
   },
 ];
@@ -85,7 +85,7 @@ export const service: ResumeEntryData[] = [
 
 export const music: ResumeEntryData[] = [
   { subject: 'Texas A&M Jazz Band', qualifier: 'Drum Set', date: 'Fall 2026' },
-  { subject: 'Triangle Storage Band', qualifier: 'Drum Set', date: '2025' },
+  { subject: 'Triangle Storage Band', qualifier: 'Drum Set', date: 'Fall 2025' },
 ];
 
 export const awards: ResumeEntryData[] = [
