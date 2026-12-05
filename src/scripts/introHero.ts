@@ -37,7 +37,7 @@
 // (see mobileIntro.ts).
 
 import { isMobile } from './isMobile';
-import { startWipeOnce, stopWipe, getWipeElement } from './wipe';
+import { startWipeOnce, stopWipe, getWipeElement, isWipeShowingWinter } from './wipe';
 
 // Browsers restore the previous scroll position on a plain reload by
 // default (history.scrollRestoration === 'auto') — landing scrolled deep
@@ -171,7 +171,13 @@ if (!isMobile() && intro && spacer && target) {
     const activeHeroFrame = intro!.querySelector<HTMLElement>('.gallery__frame.is-active');
     const realIndex = Number(activeHeroFrame?.dataset.targetIndex);
     if (Number.isNaN(realIndex)) return;
-    target!.dispatchEvent(new CustomEvent('gallery:set-index', { detail: { index: realIndex } }));
+    // If the hero happened to be showing winter at the moment you moved
+    // on, the real gallery's own wipe slide (never active before now)
+    // should pick up already on winter too — otherwise it renders at the
+    // CSS default (spring) the instant it's shown, snapping back even
+    // though you were just looking at snow.
+    const startOnWinter = !!activeHeroFrame && isWipeShowingWinter(activeHeroFrame);
+    target!.dispatchEvent(new CustomEvent('gallery:set-index', { detail: { index: realIndex, startOnWinter } }));
   }
 
   // Whether the last update() found us resting exactly at the top —

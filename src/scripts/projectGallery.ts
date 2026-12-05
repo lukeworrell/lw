@@ -56,7 +56,7 @@ function pauseVideos(scope: ParentNode) {
   });
 }
 
-function setIndex(gallery: Element, index: number, loop: boolean) {
+function setIndex(gallery: Element, index: number, loop: boolean, startOnWinter = false) {
   const frames = Array.from(gallery.querySelectorAll<HTMLElement>('.gallery__frame'));
   frames.forEach((frame, i) => {
     const active = i === index;
@@ -71,7 +71,7 @@ function setIndex(gallery: Element, index: number, loop: boolean) {
       }
     }
     if (frame.querySelector('[data-wipe]')) {
-      if (active) startWipeLoop(frame);
+      if (active) startWipeLoop(frame, startOnWinter);
       else stopWipe(frame);
     }
   });
@@ -158,14 +158,14 @@ document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
   // hero was showing when it handed off to Project 1's real gallery —
   // without reaching into `current`, which is private to this closure.
   gallery.addEventListener('gallery:set-index', (event) => {
-    const requested = (event as CustomEvent<{ index: number }>).detail.index;
+    const { index: requested, startOnWinter } = (event as CustomEvent<{ index: number; startOnWinter?: boolean }>).detail;
     if (requested < 0 || requested >= frameCount) return;
     current = requested;
     if (carousel) {
       const gap = parseFloat(getComputedStyle(gallery).columnGap) || 0;
       gallery.scrollTo({ left: requested * (gallery.clientWidth + gap), behavior: 'auto' });
     }
-    setIndex(gallery, current, loop);
+    setIndex(gallery, current, loop, startOnWinter);
   });
 });
 
