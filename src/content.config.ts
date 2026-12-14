@@ -29,6 +29,12 @@ const work = defineCollection({
           z.object({
             src: image(),
             alt: z.string(),
+            // Optional per-image override shown in place of "teammates"
+            // in .project__credits, e.g. which sub-project within a
+            // multi-project entry this slide is from. Falls back to
+            // "teammates" above when not set. See the "caption" field on
+            // the frames collection below for the same pattern.
+            group: z.string().optional(),
           }),
           // An animated GIF, referenced by a plain public/ path instead
           // of going through Astro's image() pipeline — that pipeline
@@ -44,6 +50,7 @@ const work = defineCollection({
             alt: z.string(),
             width: z.number().optional(),
             height: z.number().optional(),
+            group: z.string().optional(),
           }),
           // A video, referenced by a plain public/ path for the same
           // reason as gif above. Rendered as a plain <video> — played
@@ -52,6 +59,7 @@ const work = defineCollection({
           z.object({
             video: z.string(),
             alt: z.string(),
+            group: z.string().optional(),
           }),
           // A "wipe" slide: two full-quality images (not a gif, so
           // neither loses quality to a limited color palette), cycling
@@ -63,6 +71,7 @@ const work = defineCollection({
             wipeFrom: image(),
             wipeTo: image(),
             alt: z.string(),
+            group: z.string().optional(),
           }),
         ]),
       ),

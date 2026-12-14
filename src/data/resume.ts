@@ -6,10 +6,9 @@
 export const name = 'Luke Worrell';
 
 export const synopsis =
-  "I'm a designer trained in architecture who persuades people to believe in an idea before it " +
-  'exists. I draw, model, and visualize, choosing the medium that best supports the argument. I ' +
-  "am most interested in the problems I don't have an answer to yet. Apart from architecture, I " +
-  'enjoy making music with friends and being outside.';
+  "I'm a designer trained in architecture who uses drawing, modeling and visualization to get people " +
+  "to believe in an idea before it exists. I'm most interested in the problems I don't have an answer " +
+  "to yet. Outside of architecture, I enjoy making music with friends and being outside.";
 
 export interface ResumeEntryData {
   subject: string;
@@ -20,16 +19,16 @@ export interface ResumeEntryData {
 
 export const experience: ResumeEntryData[] = [
   {
-    subject: 'Architectural Intern',
-    qualifier: 'Ziegler Cooper Architects | Houston, Texas',
+    subject: 'Ziegler Cooper Architects',
+    qualifier: 'Architectural Intern | Houston, Texas',
     date: 'May 2025 – Present',
     bullets: [
       'Produced the client-facing visuals, including renderings, AI imagery, and presentations, that carried unbuilt projects to clients, donors, and municipal review. Developed campus master plans for several church clients, phasing worship, schools, and site programs. Worked on projects from proposal pursuit through construction administration and final punch walk.',
     ],
   },
   {
-    subject: 'Architectural Intern',
-    qualifier: 'Altar Group PLLC | Tomball, Texas',
+    subject: 'Altar Group PLLC',
+    qualifier: 'Architectural Intern | Tomball, Texas',
     date: 'May 2023 – August 2024',
     bullets: [
       'Drafted and rendered projects alongside architects and engineers; completed permitting documents and site visits',
@@ -39,10 +38,10 @@ export const experience: ResumeEntryData[] = [
 
 export const education: ResumeEntryData[] = [
   {
-    subject: 'Bachelor of Science in Architecture',
-    qualifier: 'Texas A&M University',
-    date: 'August 2023 – December 2026',
-    bullets: ['GPA 3.96', 'Charles F. Dean Memorial Scholarship, College of Architecture (2024)'],
+    subject: 'Texas A&M University',
+    qualifier: 'B.S. Architecture | Summa Cum Laude, 3.97 GPA',
+    date: 'December 2026',
+    bullets: ['Charles F. Dean Memorial Scholarship, College of Architecture (2024)'],
   },
 ];
 
@@ -58,7 +57,7 @@ export const skills: SkillGroup[] = [
   },
   {
     label: 'Visualization',
-    items: 'Lumion | Twinmotion | AI-assisted visualization',
+    items: 'Enscape | Lumion | Twinmotion | AI-assisted visualization',
   },
   {
     label: 'Presentation',
@@ -68,18 +67,10 @@ export const skills: SkillGroup[] = [
 
 export const service: ResumeEntryData[] = [
   {
-    subject: 'Worship Team Member',
-    qualifier: 'Restoration Church Bryan',
+    subject: 'Restoration Church Bryan',
+    qualifier: 'Worship Team Member | Volunteer Leader, Refuge (2025)',
     date: '2024 – Present',
-    bullets: ['Play the cajon with the worship team during Sunday morning services and Worship Night events.'],
-  },
-  {
-    subject: 'Volunteer Leader',
-    qualifier: 'Refuge, Restoration Church Bryan',
-    date: '2025',
-    bullets: [
-      'After-school program bringing underprivileged children to the church to play, eat a meal, and learn about Jesus',
-    ],
+    bullets: ['Cajon player for Sunday and Worship Night services; led an after-school program serving underprivileged children.'],
   },
 ];
 

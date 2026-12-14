@@ -105,8 +105,15 @@ button {
 /* Reserve room below the fixed top band so content doesn't start right
    underneath it. The band + name + nav are positioned by
    SiteHeader.astro. */
+/* Bottom padding is deliberately just --gutter, not --section-gap — the
+   footer (see SiteFooter.astro, rendered right after .page in
+   BaseLayout) is meant to sit close to the last content, not with a
+   whole extra section's worth of empty space above it. frames.astro
+   overrides this with its own, much larger value — see .frames below —
+   specifically so its footer stays off-screen until a deliberate
+   further scroll past the last row of photos. */
 .page {
-  padding: calc(var(--band-height) + var(--gutter)) var(--gutter) var(--section-gap);
+  padding: calc(var(--band-height) + var(--gutter)) var(--gutter) var(--gutter);
 }
 
 /* One-off request, toggled by cymaticDarkMode.ts while viewing the

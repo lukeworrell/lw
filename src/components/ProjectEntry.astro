@@ -28,6 +28,15 @@ interface Props {
 const { project, initiallyLocked = false, id } = Astro.props;
 const { title, meta, images, teammates } = project.data;
 const slideshowId = `slideshow-${project.id}`;
+// Per-image "group" (see content.config.ts) overrides the single static
+// "teammates" credit with whichever sub-project the active slide is
+// from — e.g. zca-work-samples, where each image belongs to a different
+// one. Only wired up (data-groups below) when at least one image
+// actually sets it; every other project keeps today's static teammates
+// line untouched, and projectCredits.ts no-ops without that attribute.
+const groups = images.map((img) => ('group' in img ? (img.group ?? null) : null));
+const hasGroups = groups.some((group) => group !== null);
+const creditsText = hasGroups ? (groups[0] ?? teammates?.join(', ') ?? '') : (teammates?.join(', ') ?? '');
 // One-off: this slide normally shows a white "sound you can hear, feel,
 // and see" title card, but once dark mode has triggered (see
 // cymaticDarkMode.ts) that reads as a jarring white slide in an
@@ -138,7 +147,13 @@ const ratio =
     <button type="button" class="gallery__zone gallery__zone--next" data-gallery-next aria-label="Next image" />
   </div>
 
-  {teammates && teammates.length > 0 && <p class="project__credits">{teammates.join(', ')}</p>}
+  {
+    (hasGroups || (teammates && teammates.length > 0)) && (
+      <p class="project__credits" data-credits data-groups={hasGroups ? JSON.stringify(groups) : undefined}>
+        {creditsText}
+      </p>
+    )
+  }
 
   <dialog class="slideshow" id={slideshowId} data-slideshow aria-label="Enlarged photo. Click the right or left half to move between photos, click outside or press Escape to close.">
     <div class="slideshow__gallery gallery" data-gallery data-loop>

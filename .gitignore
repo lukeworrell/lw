@@ -1,5 +1,8 @@
 # build output
 dist/
+# portfolio PDF build cache — generated HTML, extracted stills,
+# processed line drawings; regenerate with node portfolio/build.mjs
+portfolio/.cache/
 # generated types
 .astro/
 

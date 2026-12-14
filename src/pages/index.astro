@@ -131,6 +131,7 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
   import '../scripts/projectSpacing.ts';
   import '../scripts/scrollPaging.ts';
   import '../scripts/cymaticDarkMode.ts';
+  import '../scripts/projectCredits.ts';
 </script>
 
 <style>
@@ -151,6 +152,14 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
      resumes normal breathing room, not a transition buffer. */
   .feed {
     padding-top: calc(var(--band-height) + var(--gutter));
+  }
+
+  /* Last snap step on the homepage (see scrollPaging.ts's getSnapPoints)
+     — :global() since SiteFooter.astro is a separate component, outside
+     this page's own scoped styles. Not scoped to .feed since the footer
+     (see BaseLayout.astro) renders as a sibling of <main>, after it. */
+  :global([data-site-footer]) {
+    scroll-snap-align: start;
   }
 
   .intro-spacer {

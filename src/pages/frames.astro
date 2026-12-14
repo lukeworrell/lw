@@ -138,6 +138,17 @@ const clusters = await Promise.all(
 </script>
 
 <style>
+  /* Overrides .page's own (much smaller) bottom padding specifically
+     here — guarantees at least one full viewport's worth of scrolling
+     is still needed after the last row of photos comes into view
+     before the footer does, so it never peeks in underneath them, no
+     matter how short the last cluster's grid happens to be. Not
+     applied on /about or the work feed's own non-last projects, which
+     have no such guarantee to keep. */
+  .frames {
+    padding-bottom: calc(100vh - var(--band-height));
+  }
+
   .cluster {
     margin-bottom: 0.5rem;
   }

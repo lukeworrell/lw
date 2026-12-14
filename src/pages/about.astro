@@ -12,7 +12,7 @@
 // public/resume.pdf by hand if the content here changes.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ResumeEntry from '../components/ResumeEntry.astro';
-import { synopsis, experience, education, skills, service, music, awards, contact } from '../data/resume';
+import { synopsis, experience, education, skills, service, music, awards } from '../data/resume';
 ---
 
 <BaseLayout title="Luke Worrell — About">
@@ -58,11 +58,6 @@ import { synopsis, experience, education, skills, service, music, awards, contac
       <section class="section">
         <p class="section__label">Awards</p>
         {awards.map((entry) => <ResumeEntry {...entry} />)}
-      </section>
-
-      <section class="section">
-        <p class="section__label">Contact</p>
-        <p class="contact-line">{contact.email}</p>
       </section>
     </div>
   </div>
@@ -136,16 +131,6 @@ import { synopsis, experience, education, skills, service, music, awards, contac
     font-size: var(--fs-body);
     color: var(--color-fg);
     margin: 0.35rem 0 0;
-  }
-
-  .contact-line {
-    font-size: var(--fs-body);
-    color: var(--color-fg-muted);
-    margin: 0 0 0.35rem;
-  }
-
-  .contact-line:last-child {
-    margin-bottom: 0;
   }
 
   @media (max-width: 700px) {

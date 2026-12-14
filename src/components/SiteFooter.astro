@@ -1,0 +1,190 @@
+---
+// Shown on every page (see BaseLayout.astro) — on the homepage it's also
+// wired into scrollPaging.ts's snap points (see data-site-footer and
+// index.astro's own scroll-snap CSS) so it's reachable like any other
+// step, not stranded below the last project.
+//
+// Collapsed to just "contact" by default (black, same mono as every
+// other heading-weight label on the site) — clicking it slides it left
+// as the email and linkedin link (grey/italic, matching about.astro's
+// .print-resume-link) grow in to its right, same max-width/opacity
+// collapse-and-expand technique as SiteHeader.astro's own
+// .site-name__reveal. Clicking contact again collapses the reveal and
+// slides it back to its original spot. The email button locks its own
+// width in place the first time it's clicked (see the script below), so
+// that swapping its text to "copied" doesn't shrink the reveal and
+// shift contact along with it.
+const email = 'lukeh.worrell@gmail.com';
+const linkedinUrl = 'https://www.linkedin.com/in/luke-worrell-a69b10252/';
+---
+
+<footer class="site-footer" data-site-footer>
+  <div class="site-footer__group" data-footer-group>
+    <button type="button" class="site-footer__contact" data-footer-toggle>contact</button>
+    <div class="site-footer__reveal" data-footer-reveal>
+      <button
+        type="button"
+        class="site-footer__link site-footer__email"
+        data-footer-email
+        data-email={email}
+        aria-label={`Copy email address ${email} to clipboard`}
+      >
+        {email}
+      </button>
+      <a class="site-footer__link" href={linkedinUrl} target="_blank" rel="noopener">linkedin profile</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-footer-group]').forEach((group) => {
+    const toggle = group.querySelector<HTMLButtonElement>('[data-footer-toggle]');
+    const reveal = group.querySelector<HTMLElement>('[data-footer-reveal]');
+    if (!toggle || !reveal) return;
+
+    toggle.addEventListener('click', () => {
+      reveal.classList.toggle('is-open');
+    });
+
+    // Same "tap anywhere else to dismiss" pattern as the mobile nav
+    // toggle (see SiteHeader.astro) and the work/frames lightboxes.
+    document.addEventListener('click', (event) => {
+      if (!reveal.classList.contains('is-open')) return;
+      if (group.contains(event.target as Node)) return;
+      reveal.classList.remove('is-open');
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-footer-email]').forEach((button) => {
+    const email = button.dataset.email ?? '';
+    let resetTimer: ReturnType<typeof setTimeout> | undefined;
+
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(email);
+      } catch {
+        return;
+      }
+      // Locks the button to its current (email-width) size the first
+      // time this runs, so swapping to the shorter "copied" doesn't
+      // shrink the box — text-align: center (see CSS) then centers
+      // "copied" within that same space instead of it hugging one edge.
+      if (!button.style.width) {
+        button.style.width = `${button.getBoundingClientRect().width}px`;
+      }
+      clearTimeout(resetTimer);
+      button.textContent = 'copied';
+      resetTimer = setTimeout(() => {
+        button.textContent = email;
+      }, 1500);
+    });
+  });
+</script>
+
+<style>
+  /* Trimmed to just enough breathing room to read as a margin, not a
+     scrollable gap — the footer is the last thing on the page, so
+     anything taller than this is empty space you can keep scrolling
+     into past the last real content. */
+  .site-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 1rem var(--gutter);
+    font-size: var(--fs-body);
+  }
+
+  .site-footer__group {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+  }
+
+  .site-footer__contact {
+    font-family: var(--font-heading);
+    font-style: normal;
+    color: var(--color-fg);
+  }
+
+  /* Collapsed by default (max-width: 0, same technique as
+     SiteHeader.astro's .site-name__reveal) — growing this is what
+     visibly slides .site-footer__contact to the left, since the group
+     is anchored flush right (see .site-footer's justify-content) and
+     this sits after contact in source order. */
+  .site-footer__reveal {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    transition:
+      max-width 0.5s ease,
+      opacity 0.35s ease;
+  }
+
+  .site-footer__reveal.is-open {
+    max-width: 30rem;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Same italic/muted language as .print-resume-link (about.astro) —
+     the email and linkedin link are the same kind of quiet aside. */
+  .site-footer__link {
+    font: inherit;
+    font-style: italic;
+    color: var(--color-fg-muted);
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+
+  .site-footer__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* Centers "copied" within the same box the full email address sized
+     itself to (see the click handler locking .style.width) — a no-op
+     visually while the button still just shows the full-width email. */
+  .site-footer__email {
+    text-align: center;
+  }
+
+  /* Below 700px there's no longer room to slide the reveal open
+     sideways without the email clipping or scrolling horizontally —
+     stacked underneath contact instead (still right-aligned, still
+     collapsed/expanded the same way), so max-height replaces max-width
+     as the axis being animated. */
+  @media (max-width: 700px) {
+    .site-footer__group {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.6rem;
+    }
+
+    .site-footer__reveal {
+      flex-direction: column;
+      align-items: flex-end;
+      max-width: none;
+      max-height: 0;
+      gap: 0.5rem;
+      white-space: normal;
+      transition:
+        max-height 0.5s ease,
+        opacity 0.35s ease;
+    }
+
+    .site-footer__reveal.is-open {
+      max-height: 6rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-footer__reveal {
+      transition: none;
+    }
+  }
+</style>

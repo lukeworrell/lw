@@ -51,7 +51,11 @@ function hasIntroArrived(): boolean {
 function getSnapPoints(includeSpacer: boolean): HTMLElement[] {
   const spacer = includeSpacer ? document.querySelector<HTMLElement>('[data-intro-spacer]') : null;
   const galleries = Array.from(document.querySelectorAll<HTMLElement>('.feed .project__gallery'));
-  return [spacer, ...galleries].filter((el): el is HTMLElement => el !== null);
+  // The footer is the last step — reachable by wheel-scrolling past the
+  // final project, same as every project gallery before it (see
+  // index.astro's matching scroll-snap-align rule on [data-site-footer]).
+  const footer = document.querySelector<HTMLElement>('[data-site-footer]');
+  return [spacer, ...galleries, footer].filter((el): el is HTMLElement => el !== null);
 }
 
 function snapTop(el: HTMLElement): number {
