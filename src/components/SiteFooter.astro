@@ -96,7 +96,6 @@ const linkedinUrl = 'https://www.linkedin.com/in/luke-worrell-a69b10252/';
   .site-footer__group {
     display: flex;
     align-items: baseline;
-    gap: 1.5rem;
   }
 
   .site-footer__contact {
@@ -109,23 +108,32 @@ const linkedinUrl = 'https://www.linkedin.com/in/luke-worrell-a69b10252/';
      SiteHeader.astro's .site-name__reveal) — growing this is what
      visibly slides .site-footer__contact to the left, since the group
      is anchored flush right (see .site-footer's justify-content) and
-     this sits after contact in source order. */
+     this sits after contact in source order. The gap to contact lives
+     here as margin-left, not as .site-footer__group's gap, specifically
+     so it disappears along with the rest of this box while collapsed —
+     otherwise collapsed-but-present it'd still hold contact that gap's
+     width away from the group's true right edge, misaligning it from
+     the dates/linkedin-link edge (see about.astro's .entry__date) that
+     the group's right edge is meant to match when closed. */
   .site-footer__reveal {
     display: flex;
     align-items: baseline;
     gap: 1.5rem;
     max-width: 0;
+    margin-left: 0;
     overflow: hidden;
     opacity: 0;
     pointer-events: none;
     white-space: nowrap;
     transition:
       max-width 0.5s ease,
+      margin-left 0.5s ease,
       opacity 0.35s ease;
   }
 
   .site-footer__reveal.is-open {
     max-width: 30rem;
+    margin-left: 1.5rem;
     opacity: 1;
     pointer-events: auto;
   }
@@ -170,6 +178,7 @@ const linkedinUrl = 'https://www.linkedin.com/in/luke-worrell-a69b10252/';
       align-items: flex-end;
       max-width: none;
       max-height: 0;
+      margin-left: 0;
       gap: 0.5rem;
       white-space: normal;
       transition:
