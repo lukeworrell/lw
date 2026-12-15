@@ -37,6 +37,37 @@ import { isMobile } from './isMobile';
 
 let currentIndex = -1;
 
+// Warms the browser's HTTP cache for a photo's full-res pair ahead of
+// time, so by the moment it's actually shown (a click, or landing on it
+// via next/prev) the <img>/<source> swap below is a cache hit instead of
+// a fresh network fetch — that round-trip for an untouched 1800px image
+// was the whole reason opening or advancing the lightbox felt slow.
+// Plain Image() objects, never attached to the DOM: nothing to clean up,
+// and assigning .src is enough to start (and cache) the fetch. Guarded
+// by index so each photo is only ever requested once no matter how many
+// times it's hovered/focused/passed over navigating.
+const preloaded = new Set<number>();
+function preload(index: number) {
+  if (preloaded.has(index)) return;
+  const button = photos[index];
+  if (!button) return;
+  preloaded.add(index);
+  const webp = button.dataset.fullWebp;
+  const jpg = button.dataset.fullJpg;
+  if (webp) new Image().src = webp;
+  if (jpg) new Image().src = jpg;
+}
+
+photos.forEach((button, index) => {
+  // mouseenter/focus: a head start from hovering/tabbing to a thumbnail
+  // before the click that actually opens it. pointerdown: the same head
+  // start on touch, where there's no hover — fires right before the
+  // click event that calls openAt below.
+  button.addEventListener('mouseenter', () => preload(index));
+  button.addEventListener('focus', () => preload(index));
+  button.addEventListener('pointerdown', () => preload(index));
+});
+
 function populateSlide(slide: HTMLElement | null, index: number) {
   if (!slide) return;
   const source = slide.querySelector<HTMLSourceElement>('[data-slide-webp]');
@@ -84,6 +115,12 @@ if (dialog && viewer && img && webpSource && caption && prevZone && nextZone) {
 
     if (!dialog.open) dialog.showModal();
     if (isMobile()) syncMobileTrack(index);
+
+    // Warms the next click/swipe in either direction — by the time
+    // you've looked at this one long enough to decide to move on, its
+    // neighbor is usually already cached.
+    preload(index - 1);
+    preload(index + 1);
   };
 
   photos.forEach((button, index) => {

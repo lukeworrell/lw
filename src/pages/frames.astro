@@ -275,9 +275,13 @@ const clusters = await Promise.all(
        definite width to size from — its children (set to 100%/100%)
        then have nothing real to fill, and collapse to zero. Deriving an
        explicit width from the height cap (same min() technique as the
-       work page's galleries) gives it a real, non-circular size. */
-    width: min(90vw, calc(82vh * var(--ratio, 1.5)));
-    max-height: 82vh;
+       work page's galleries) gives it a real, non-circular size. Margin
+       matches the work page's own fullscreen slideshow (see
+       ProjectEntry.astro's .slideshow__gallery) — same 97vw/92vh cap, so
+       a photo here reads exactly as large relative to its margin as one
+       opened from a project. */
+    width: min(97vw, calc(92vh * var(--ratio, 1.5)));
+    max-height: 92vh;
   }
 
   .lightbox__viewer picture {
@@ -338,8 +342,8 @@ const clusters = await Promise.all(
       display: flex;
       position: relative;
       aspect-ratio: var(--ratio, 1.5);
-      width: min(94vw, calc(82vh * var(--ratio, 1.5)));
-      max-height: 82vh;
+      width: min(97vw, calc(92vh * var(--ratio, 1.5)));
+      max-height: 92vh;
       overflow-x: auto;
       overscroll-behavior-x: contain;
       scroll-snap-type: x mandatory;

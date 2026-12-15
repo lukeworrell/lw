@@ -156,6 +156,18 @@ const ratio =
   }
 
   <dialog class="slideshow" id={slideshowId} data-slideshow aria-label="Enlarged photo. Click the right or left half to move between photos, click outside or press Escape to close.">
+    {
+      /* sizes below is deliberately the same string as the inline row's own
+         Picture (not 100vw, closer to this dialog's real on-screen size) —
+         matching it makes astro:assets resolve the identical srcset
+         candidate URL for a given viewport, so opening the slideshow on
+         slide 0 (always the one shown first — see projectGallery.ts) reuses
+         the file the inline cover already eager-loaded instead of
+         triggering a fresh fetch of a differently-sized version. A closed
+         <dialog> is display: none, so loading="eager" alone can't make
+         these fetch ahead of time — the cache-hit from the matching URL is
+         what actually makes open feel instant. */
+    }
     <div class="slideshow__gallery gallery" data-gallery data-loop>
       {
         images.map((img, i) => (
@@ -200,8 +212,8 @@ const ratio =
                   alt={img.alt}
                   formats={['avif', 'webp']}
                   widths={[480, 800, 1200, 1600, 2000]}
-                  sizes="100vw"
-                  loading="lazy"
+                  sizes="(max-width: 700px) 100vw, 80vw"
+                  loading={i === 0 ? 'eager' : 'lazy'}
                   decoding="async"
                   class="gallery__image gallery__image--contain wipe__layer wipe__layer--from"
                 />
@@ -210,8 +222,8 @@ const ratio =
                   alt=""
                   formats={['avif', 'webp']}
                   widths={[480, 800, 1200, 1600, 2000]}
-                  sizes="100vw"
-                  loading="lazy"
+                  sizes="(max-width: 700px) 100vw, 80vw"
+                  loading={i === 0 ? 'eager' : 'lazy'}
                   decoding="async"
                   class="gallery__image gallery__image--contain wipe__layer wipe__layer--to"
                 />
@@ -222,8 +234,8 @@ const ratio =
                 alt={img.alt}
                 formats={['avif', 'webp']}
                 widths={[480, 800, 1200, 1600, 2000]}
-                sizes="100vw"
-                loading="lazy"
+                sizes="(max-width: 700px) 100vw, 80vw"
+                loading={i === 0 ? 'eager' : 'lazy'}
                 decoding="async"
                 class="gallery__image gallery__image--contain"
               />
