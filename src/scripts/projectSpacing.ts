@@ -97,6 +97,15 @@ function apply() {
 
 apply();
 
+// The browser's native scroll-to-#fragment on load happens before apply()
+// above has resized every project's margin-bottom to fit the viewport —
+// for a project below one whose height apply() just changed, that leaves
+// the native jump short by exactly that shift. Only relevant once, right
+// after apply()'s first pass settles real heights, not on every resize.
+if (location.hash) {
+  document.querySelector(location.hash)?.scrollIntoView();
+}
+
 let ticking = false;
 window.addEventListener(
   'resize',

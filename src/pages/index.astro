@@ -118,7 +118,11 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
   <div class="feed">
     {
       projects.map((project, i) => (
-        <ProjectEntry project={project} initiallyLocked={i === 0} id={i === 0 ? 'first-project' : undefined} />
+        <ProjectEntry
+          project={project}
+          initiallyLocked={i === 0}
+          id={i === 0 ? 'first-project' : project.id === 'cymatic-ceiling' ? 'cymatic-ceiling' : undefined}
+        />
       ))
     }
   </div>
