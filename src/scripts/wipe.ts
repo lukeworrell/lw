@@ -34,13 +34,13 @@ function clearFreeze(wipe: HTMLElement) {
 
 // Negative-delays the loop's first iteration straight to its winter-hold
 // keyframe (50% of ProjectEntry.astro's wipe-sweep, i.e. hold + wipe =
-// 1800ms + 6000ms into its 15600ms cycle) instead of the usual spring
+// 1260ms + 6000ms into its 14520ms cycle) instead of the usual spring
 // start — keep this in sync if that CSS's own timing changes. Used only
 // for the homepage-hero handoff (see introHero.ts/isWipeShowingWinter):
 // without it, a gallery wipe slide that's never been active before
 // renders at the CSS default (spring) the instant it's shown, visibly
 // snapping back even though the hero was just showing winter.
-const WINTER_HOLD_START_MS = -7800;
+const WINTER_HOLD_START_MS = -7260;
 
 export function startWipeLoop(frame: ParentNode, startOnWinter = false) {
   const wipe = getWipe(frame);

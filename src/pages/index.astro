@@ -274,9 +274,10 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
      gallery (see ProjectEntry.astro's matching .wipe rules — the mask
      geometry/animation comment there explains the technique in full;
      duplicated here rather than shared since Astro scopes each file's
-     <style> on its own). 2s hold on spring, 7s soft wipe to winter
-     (ease-in-out), 2s hold on winter = 11s, then introHero.ts's
-     'animationend' listener advances to the next hero slide. */
+     <style> on its own). 1.4s hold on spring, 7s soft wipe to winter
+     (ease-in-out), 1.4s hold on winter = 9.8s, then introHero.ts's
+     'animationend' listener advances to the next hero slide. (Hold
+     trimmed 30% down from an original 2s; the wipe itself is untouched.) */
   .intro .wipe__layer--to {
     mask-image: linear-gradient(to right, black 0%, black 39.167%, transparent 60.833%, transparent 100%);
     -webkit-mask-image: linear-gradient(to right, black 0%, black 39.167%, transparent 60.833%, transparent 100%);
@@ -294,12 +295,12 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
       -webkit-mask-position: 100% 0;
       animation-timing-function: ease-in-out;
     }
-    18.182% {
+    14.286% {
       mask-position: 100% 0;
       -webkit-mask-position: 100% 0;
       animation-timing-function: ease-in-out;
     }
-    81.818%,
+    85.714%,
     100% {
       mask-position: 0% 0;
       -webkit-mask-position: 0% 0;
@@ -307,7 +308,7 @@ const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.imag
   }
 
   .intro .wipe.is-cycling-once .wipe__layer--to {
-    animation: wipe-sweep-once 11000ms linear forwards;
+    animation: wipe-sweep-once 9800ms linear forwards;
   }
 
   .mobile-splash,
