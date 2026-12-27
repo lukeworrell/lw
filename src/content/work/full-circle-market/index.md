@@ -26,13 +26,12 @@ images:
   - src: "./floor-plan.jpg"
     alt: "Floor plan of the market hall and compost facility"
   - gif: "/work/full-circle-market/massing-process.gif"
-    alt: "Looping animation of the building's massing development"
-    width: 1920
-    height: 1080
-  - src: "./relationship-to-program.jpg"
-    alt: "Diagram of the market and compost program's relationship to the site"
-  - gif: "/work/full-circle-market/circulation.gif"
-    alt: "Looping sequence of circulation diagrams through the market hall"
+    alt: "Looping sequence of five titled form-development steps — Gable, Shift, Drop, Twist, Face — from an initial massing bar to its final facing-the-gorge/street form"
+    width: 2860
+    height: 1800
+  - src: "./trail-to-park.png"
+    alt: "Diagram of the trail connecting the market site to the adjacent park, alongside the site's parking circulation"
+    label: "Circulation Diagram"
   - gif: "/work/full-circle-market/section-in-motion.gif"
     alt: "Animated building section revealing the market hall's interior"
     width: 1920

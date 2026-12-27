@@ -35,6 +35,14 @@ const work = defineCollection({
             // "teammates" above when not set. See the "caption" field on
             // the frames collection below for the same pattern.
             group: z.string().optional(),
+            // Optional baked-in-looking diagram title, bottom-left over
+            // the image itself (see ProjectEntry.astro's .gallery__slide-
+            // label) — for a static image standing in for what used to be
+            // a titled process-diagram GIF (see Full Circle Market's
+            // circulation diagram), so it still reads as one of that
+            // set even though its title isn't actually part of the image
+            // file.
+            label: z.string().optional(),
           }),
           // An animated GIF, referenced by a plain public/ path instead
           // of going through Astro's image() pipeline — that pipeline

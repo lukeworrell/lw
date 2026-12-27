@@ -75,7 +75,7 @@ const ratio =
   <div class:list={['project__gallery', 'gallery', { 'is-locked': initiallyLocked }]} data-gallery data-loop>
     {
       images.map((img, i) => (
-        <div class:list={['gallery__frame', { 'is-active': i === 0 }]} data-index={i}>
+        <div class:list={['gallery__frame', { 'is-active': i === 0, 'has-label': 'label' in img && !!img.label }]} data-index={i}>
           {isCymaticSoundSlide(i) ? (
             <>
               <img
@@ -129,16 +129,19 @@ const ratio =
               />
             </div>
           ) : (
-            <Picture
-              src={img.src}
-              alt={img.alt}
-              formats={['avif', 'webp']}
-              widths={[480, 800, 1200, 1600, 2000]}
-              sizes="(max-width: 700px) 100vw, 80vw"
-              loading={i === 0 ? 'eager' : 'lazy'}
-              decoding="async"
-              class="gallery__image"
-            />
+            <>
+              <Picture
+                src={img.src}
+                alt={img.alt}
+                formats={['avif', 'webp']}
+                widths={[480, 800, 1200, 1600, 2000]}
+                sizes="(max-width: 700px) 100vw, 80vw"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                class="gallery__image"
+              />
+              {'label' in img && img.label && <p class="gallery__slide-label">{img.label}</p>}
+            </>
           )}
         </div>
       ))
@@ -171,7 +174,7 @@ const ratio =
     <div class="slideshow__gallery gallery" data-gallery data-loop>
       {
         images.map((img, i) => (
-          <div class:list={['gallery__frame', { 'is-active': i === 0 }]} data-index={i}>
+          <div class:list={['gallery__frame', { 'is-active': i === 0, 'has-label': 'label' in img && !!img.label }]} data-index={i}>
             {isCymaticSoundSlide(i) ? (
               <>
                 <img
@@ -229,16 +232,19 @@ const ratio =
                 />
               </div>
             ) : (
-              <Picture
-                src={img.src}
-                alt={img.alt}
-                formats={['avif', 'webp']}
-                widths={[480, 800, 1200, 1600, 2000]}
-                sizes="(max-width: 700px) 100vw, 80vw"
-                loading={i === 0 ? 'eager' : 'lazy'}
-                decoding="async"
-                class="gallery__image gallery__image--contain"
-              />
+              <>
+                <Picture
+                  src={img.src}
+                  alt={img.alt}
+                  formats={['avif', 'webp']}
+                  widths={[480, 800, 1200, 1600, 2000]}
+                  sizes="(max-width: 700px) 100vw, 80vw"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  class="gallery__image gallery__image--contain"
+                />
+                {'label' in img && img.label && <p class="gallery__slide-label">{img.label}</p>}
+              </>
             )}
           </div>
         ))
@@ -758,6 +764,33 @@ const ratio =
     width: 100%;
     height: 100%;
     object-position: center;
+  }
+
+  /* A labeled slide (see .gallery__slide-label below) centers its image
+     within the slide space — overrides .gallery__image's own left-
+     aligned default (inline row) as well as .gallery__image--contain's
+     (slideshow), which otherwise differ from each other. The label itself
+     stays anchored to the frame's own bottom-left corner regardless of
+     where the (centered) image actually sits. */
+  .gallery__frame.has-label .gallery__image {
+    object-position: center;
+  }
+
+  /* Reads as a caption over the image, bottom-left of the slide — not
+     literally baked into the image the way every other process-diagram
+     slide's title is (see Full Circle Market's circulation diagram). */
+  .gallery__slide-label {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--fs-meta);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-fg);
+    pointer-events: none;
   }
 
   /* Mobile in either orientation (see src/scripts/isMobile.ts) — unlike

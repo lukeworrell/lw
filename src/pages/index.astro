@@ -23,7 +23,10 @@ const projects = workCategories.flatMap((category) =>
 // there's no per-visit selection to make: introHero.ts's shrink
 // animation targets that same project's real gallery, fixed at load, and
 // cycles through these images on its own timer (see introHero.ts).
-const HERO_SLIDE_NUMBERS = [1, 2, 3, 14, 15, 16, 20];
+// Shifted down by one from [1, 2, 3, 14, 15, 16, 20] — removing Full
+// Circle Market's "relationship to program" slide (see its index.md)
+// moved every slide after it one position earlier in the deck.
+const HERO_SLIDE_NUMBERS = [1, 2, 3, 13, 14, 15, 19];
 const heroImages = HERO_SLIDE_NUMBERS.map((slideNumber) => projects[0].data.images[slideNumber - 1]);
 ---
 
