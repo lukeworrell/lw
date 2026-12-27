@@ -161,33 +161,70 @@ const linkedinUrl = 'https://www.linkedin.com/in/luke-worrell-a69b10252/';
     text-align: center;
   }
 
-  /* Below 700px there's no longer room to slide the reveal open
-     sideways without the email clipping or scrolling horizontally —
-     stacked underneath contact instead (still right-aligned, still
-     collapsed/expanded the same way), so max-height replaces max-width
-     as the axis being animated. */
+  /* Below 700px, contact sits closer to the screen's rounded corner /
+     home-indicator zone than on desktop — extra right/bottom padding
+     (plus a safe-area inset for notched phones) keeps it from reading
+     as clipped. */
   @media (max-width: 700px) {
-    .site-footer__group {
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 0.6rem;
+    .site-footer {
+      padding: 1rem calc(var(--gutter) + 0.75rem) calc(1rem + env(safe-area-inset-bottom, 0px));
     }
 
-    .site-footer__reveal {
-      flex-direction: column;
-      align-items: flex-end;
-      max-width: none;
-      max-height: 0;
+    .site-footer__group {
+      width: 100%;
+      flex-wrap: wrap;
+      row-gap: 0.4rem;
+      gap: 0;
+    }
+
+    /* Flush right while closed; slides flush left once opened (see the
+       :has() rule below) rather than the desktop's small leftward
+       nudge — a phone screen has no spare room to tuck email/linkedin
+       in to contact's right without clipping, so they spread across
+       the full width instead. */
+    .site-footer__contact {
+      margin-left: auto;
+      transition: margin-left 0.5s ease;
+    }
+
+    .site-footer__group:has(.site-footer__reveal.is-open) .site-footer__contact {
       margin-left: 0;
-      gap: 0.5rem;
-      white-space: normal;
+    }
+
+    /* Flattens the reveal into the group's own flex row, so contact,
+       email, and linkedin become three independent flex items spread
+       across the full width (contact flush left, linkedin flush right,
+       email in between) instead of email/linkedin only ever sharing
+       the space to contact's right. */
+    .site-footer__reveal {
+      display: contents;
+    }
+
+    .site-footer__reveal > * {
+      max-width: 0;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      font-size: 0.75rem;
+      white-space: nowrap;
       transition:
-        max-height 0.5s ease,
+        max-width 0.5s ease,
+        margin-left 0.5s ease,
         opacity 0.35s ease;
     }
 
-    .site-footer__reveal.is-open {
-      max-height: 6rem;
+    .site-footer__reveal.is-open > .site-footer__email {
+      max-width: 14rem;
+      margin-left: 1rem;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .site-footer__reveal.is-open > a.site-footer__link {
+      max-width: 10rem;
+      margin-left: auto;
+      opacity: 1;
+      pointer-events: auto;
     }
   }
 

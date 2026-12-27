@@ -11,6 +11,8 @@ description: >
   A market hall and compost drop-off for Rochester, NY, exploring how a
   building for food can also close the loop on its waste. Placeholder
   description — replace with your own project text.
+teammates:
+  - "Ashlyn Jobe"
 images:
   - wipeFrom: "./ext1-dry.jpg"
     wipeTo: "./ext1-snow.jpg"
