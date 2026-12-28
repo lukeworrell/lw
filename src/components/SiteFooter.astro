@@ -167,62 +167,68 @@ const linkedinUrl = 'https://www.linkedin.com/in/luke-worrell-a69b10252/';
      as clipped. */
   @media (max-width: 700px) {
     .site-footer {
-      padding: 1rem calc(var(--gutter) + 0.75rem) calc(1rem + env(safe-area-inset-bottom, 0px));
+      padding: 1rem calc(var(--gutter) + 1rem) calc(1.5rem + env(safe-area-inset-bottom, 0px));
     }
 
+    /* Contact, email, and linkedin each get their own fixed anchor —
+       left, center, and right — across the row's full width, moved
+       with `transform` instead of flex/grid placement so the open/close
+       motion is an actually-animatable transform transition rather than
+       a layout reflow. 100cqw is this row's own content width (see
+       container-type below), so the slide distance stays correct at any
+       viewport size without hardcoding a pixel offset. */
     .site-footer__group {
+      position: relative;
+      container-type: inline-size;
       width: 100%;
-      flex-wrap: wrap;
-      row-gap: 0.4rem;
-      gap: 0;
+      height: 2.25rem;
     }
 
-    /* Flush right while closed; slides flush left once opened (see the
-       :has() rule below) rather than the desktop's small leftward
-       nudge — a phone screen has no spare room to tuck email/linkedin
-       in to contact's right without clipping, so they spread across
-       the full width instead. */
+    /* Rests flush right (with a small buffer off the true edge, clear
+       of the corner curve) while closed; slides all the way to flush
+       left once opened (see the :has() rule below), uncovering email
+       and linkedin at the fixed center/right spots below rather than
+       growing a reveal in next to it. */
     .site-footer__contact {
-      margin-left: auto;
-      transition: margin-left 0.5s ease;
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translate(calc(100cqw - 100% - 0.25rem), -50%);
+      transition: transform 0.5s ease;
     }
 
     .site-footer__group:has(.site-footer__reveal.is-open) .site-footer__contact {
-      margin-left: 0;
+      transform: translate(0, -50%);
     }
 
-    /* Flattens the reveal into the group's own flex row, so contact,
-       email, and linkedin become three independent flex items spread
-       across the full width (contact flush left, linkedin flush right,
-       email in between) instead of email/linkedin only ever sharing
-       the space to contact's right. */
+    /* Flattens into the group's own positioning context, so email and
+       linkedin position themselves independently of contact (center and
+       flush right respectively) instead of flowing relative to it. */
     .site-footer__reveal {
       display: contents;
     }
 
     .site-footer__reveal > * {
-      max-width: 0;
-      overflow: hidden;
+      position: absolute;
+      top: 50%;
       opacity: 0;
       pointer-events: none;
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       white-space: nowrap;
-      transition:
-        max-width 0.5s ease,
-        margin-left 0.5s ease,
-        opacity 0.35s ease;
+      transition: opacity 0.35s ease;
     }
 
-    .site-footer__reveal.is-open > .site-footer__email {
-      max-width: 14rem;
-      margin-left: 1rem;
-      opacity: 1;
-      pointer-events: auto;
+    .site-footer__email {
+      left: 50%;
+      transform: translate(-50%, -50%);
     }
 
-    .site-footer__reveal.is-open > a.site-footer__link {
-      max-width: 10rem;
-      margin-left: auto;
+    a.site-footer__link {
+      right: 0;
+      transform: translateY(-50%);
+    }
+
+    .site-footer__reveal.is-open > * {
       opacity: 1;
       pointer-events: auto;
     }
