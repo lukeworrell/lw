@@ -39,25 +39,40 @@ if (isMobile()) {
     splashName.style.top = `${startRect.top}px`;
     splashName.style.transform = 'none';
 
-    // Same reasoning as startRect above, for the same reason: .is-collapsed
-    // (below) transitions each span's width down to 0 in CSS, but its
-    // stylesheet default has no width of its own to transition from other
-    // than "however wide its text naturally renders" — an unmeasured CSS
-    // max-width large enough to never clip normal content (the previous
-    // approach here) is necessarily much bigger than that, so the
-    // transition spends its first third or so animating through a range
-    // that's still wider than the actual text and therefore invisible,
-    // then does the whole real shrink in the remainder — reading as a
-    // stall followed by a sudden collapse instead of one smooth motion.
-    // Freezing the true rendered width as an explicit pixel value up
-    // front gives the transition a real start point to animate from, so
-    // it shrinks smoothly for its entire duration.
     const restSpans = Array.from(splashName.querySelectorAll<HTMLElement>('.mobile-splash__rest'));
-    restSpans.forEach((span) => {
-      span.style.width = `${span.getBoundingClientRect().width}px`;
-    });
 
     setTimeout(() => {
+      // Same reasoning as startRect above, for the same reason:
+      // .is-collapsed (below) transitions each span's width down to 0 in
+      // CSS, but its stylesheet default has no width of its own to
+      // transition from other than "however wide its text naturally
+      // renders" — an unmeasured CSS max-width large enough to never clip
+      // normal content (an earlier approach here) is necessarily much
+      // bigger than that, so the transition spends its first third or so
+      // animating through a range that's still wider than the actual text
+      // and therefore invisible, then does the whole real shrink in the
+      // remainder — reading as a stall followed by a sudden collapse
+      // instead of one smooth motion. Freezing the true rendered width as
+      // an explicit pixel value up front gives the transition a real
+      // start point to animate from, so it shrinks smoothly for its
+      // entire duration.
+      //
+      // Measured here — right as the collapse begins, not back when the
+      // splash first appeared — rather than frozen immediately on load:
+      // on a cold cache, the custom heading font (IBM Plex Mono 700,
+      // loaded via @fontsource — see global.css) can still be loading at
+      // that earlier point, so an immediate measurement can capture the
+      // fallback font's (narrower) rendering of "uke "/"orrell" instead.
+      // Freezing that narrower width, then having the real font swap in
+      // moments later, clips the frozen-too-narrow box's overflow — the
+      // second "l" (and sometimes more) of "Worrell" reads as cut off.
+      // By SPLASH_DURATION_MS (1.5s) in, the font has always long since
+      // finished loading, so measuring this late is immune to that race
+      // entirely rather than trying to detect/await the font explicitly.
+      restSpans.forEach((span) => {
+        span.style.width = `${span.getBoundingClientRect().width}px`;
+      });
+
       const endRect = realName.getBoundingClientRect();
       const endStyle = getComputedStyle(realName);
 

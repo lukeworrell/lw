@@ -56,7 +56,7 @@ const lastRest = lastName?.slice(1) ?? '';
     {
       links.map((link) => (
         <a href={link.href} aria-current={path === link.matchPath ? 'page' : undefined}>
-          {link.label}
+          <span class="site-nav__reveal">{link.label}</span>
         </a>
       ))
     }
@@ -253,43 +253,128 @@ const lastRest = lastName?.slice(1) ?? '';
       position: fixed;
       /* Roughly centers the closed three-bar stack (0/7px/14px, 2px
          tall each) on the band, matching where a centered hamburger
-         icon would sit. Also the backing rectangle itself (see
-         background/padding below) — its own box grows to bound all
-         three links at once as it opens, rather than each link getting
-         its own separate patch, so the white behind them reads as one
-         connected shape instead of three floating chips. */
+         icon would sit. Always sized for the fully-open state — a
+         stable, non-animating coordinate space for the ::before backing
+         panel and each link's own `top` transition below, so neither
+         ever combines with (and gets distorted by) a simultaneously-
+         resizing container. That combination is what originally made
+         the bottom bar visibly overshoot past its target and jolt back
+         upward, when its own position was measured from this element's
+         animating edge instead of its stable one. This element itself
+         doesn't intercept taps (see pointer-events) even though it's
+         now always full-size. */
       top: calc(var(--band-height) / 2 - 8px);
       right: var(--gutter);
       transform: none;
-      width: 1.5rem;
-      height: 16px;
-      padding: 0;
-      z-index: 50;
-      transition:
-        width 0.5s ease 0.3s,
-        height 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-        padding 0.3s ease 0.3s,
-        background-color 0.3s ease 0.3s;
-    }
-
-    .site-nav.is-menu-open {
-      /* Just enough left of "frames" (the longest of the three, measured
-         at ~3.42rem/55px) plus its own small padding and the links'
-         fixed open width below, so the white backing fully covers each
-         label instead of clipping its left edge against page content. */
       width: 5rem;
       height: 7.5rem;
       padding: 0.5rem 0.6rem;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .site-nav::before {
+      /* The backing rectangle itself — its own box grows to bound all
+         three links at once as the nav opens, rather than each link
+         getting its own separate patch, so the white behind them reads
+         as one connected shape instead of three floating chips. Top-
+         anchored (not bottom) to match .site-nav's own stable top edge
+         — same reasoning as .site-nav a below. */
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 1.5rem;
+      height: 16px;
+      transition:
+        width 0.5s ease 0.3s,
+        height 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.3s ease 0.3s;
+    }
+
+    .site-nav.is-menu-open::before {
+      width: 3.8rem;
+      height: 6.5rem;
       background: var(--color-bg);
     }
 
     .site-nav a {
+      /* Handles ONLY the spread-apart position, via `top` — measured
+         from .site-nav's own top edge, which never moves, so this is
+         never combined with (or distorted by) anything else animating.
+         Always sized to the full open dimensions (comfortably fits
+         "frames", the longest label, at --fs-nav) rather than animating
+         width/height here too — the closed "short bar, text clipped
+         away" look comes entirely from .site-nav__reveal below, nested
+         inside this fixed-size box instead of being this box itself. */
       position: absolute;
+      right: 0;
+      width: 3.6rem;
+      height: 1.3rem;
+      overflow: hidden;
+      pointer-events: auto;
+      text-transform: lowercase;
+      /* Governs CLOSING (removing .is-menu-open reverts to this rule) —
+         delayed so the lines don't shift back up to the closed stack
+         until .site-nav__reveal has already shrunk back into them. */
+      transition: top 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    }
+
+    /* Closed position — each nth-child's original 0/7/14px bar position,
+       adjusted up by 26.8px: 18.8px for this element's own 1.3rem height
+       vs. the reveal's 2px closed height (.site-nav__reveal sits flush
+       with THIS box's bottom edge — see its own `bottom: 0` below —
+       rather than being this box itself), plus 8px because .site-nav's
+       padding is now constant instead of only appearing once opened. */
+    .site-nav a:nth-child(1) {
+      top: -26.8px;
+    }
+
+    .site-nav a:nth-child(2) {
+      top: -19.8px;
+    }
+
+    .site-nav a:nth-child(3) {
+      top: -12.8px;
+    }
+
+    .site-nav.is-menu-open a {
+      /* Governs OPENING (this is the more specific, matching rule while
+         the class is present) — starts immediately, no delay, so the
+         spread visibly happens first and the label growth (see
+         .site-nav__reveal) can be held back half a beat behind it. */
+      transition: top 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Open position — no adjustment needed here, since
+       .site-nav__reveal's own open size (below) exactly fills this
+       element, with no inset to compensate for. */
+    .site-nav.is-menu-open a:nth-child(1) {
+      top: 0.5rem;
+    }
+
+    .site-nav.is-menu-open a:nth-child(2) {
+      top: 3rem;
+    }
+
+    .site-nav.is-menu-open a:nth-child(3) {
+      top: 5.5rem;
+    }
+
+    .site-nav.is-menu-open a[aria-current='page'] {
+      text-decoration: none;
+    }
+
+    .site-nav__reveal {
       /* Anchored by `bottom`, not `top` — that fixed edge is the bar
          itself (see border-bottom below), so growing `height` extends
          the box upward from it, revealing the label bottom-first as if
          rising up out of the line, instead of the box growing downward
-         past where the bar was. */
+         past where the bar was. The parent (.site-nav a) it's measured
+         against is a constant size (see above), so — unlike nesting
+         this directly in something that resizes — there's nothing for
+         this growth to combine with or get distorted by. */
+      position: absolute;
       bottom: 0;
       right: 0;
       display: flex;
@@ -300,7 +385,6 @@ const lastRest = lastName?.slice(1) ?? '';
       overflow: hidden;
       white-space: nowrap;
       color: var(--color-fg);
-      text-transform: lowercase;
       /* The label itself is always full color — there's nothing to fade
          in. What hides it while closed is purely the 2px-tall clipping
          box (plus border-box sizing, so that height leaves zero room
@@ -309,56 +393,27 @@ const lastRest = lastName?.slice(1) ?? '';
          border-bottom "line" the whole time rather than a filled bar
          that would otherwise flash solid before the text shows. */
       border-bottom: 2px solid var(--color-fg);
-      /* Spreading apart (bottom) starts immediately and takes longest,
-         so it visibly happens first; growing each box (width/height) is
-         held back half a beat behind it — "lines pan apart, then the
-         words rise up out of them," not all at once. */
+      /* Governs CLOSING — the reverse order from opening below: shrinks
+         back down into its line immediately, no delay (see .site-nav a
+         above, which waits on this before shifting the lines back up). */
       transition:
-        bottom 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-        width 0.4s ease 0.3s,
-        height 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+        width 0.3s ease,
+        height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .site-nav a:nth-child(1) {
-      bottom: 14px;
-    }
-
-    .site-nav a:nth-child(2) {
-      bottom: 7px;
-    }
-
-    .site-nav a:nth-child(3) {
-      bottom: 0;
-    }
-
-    .site-nav.is-menu-open a {
+    .site-nav.is-menu-open .site-nav__reveal {
       /* Fixed (not auto) so the growth is an actually-interpolated
          transition — "auto" can't be tweened, which is what caused the
-         old snap-to-full-size-then-fade-in-text flash. 3.6rem/1.3rem
-         comfortably fits "frames" (~3.42rem/55px), the longest label, at
-         --fs-nav, within the nav's own open width + padding above. */
+         old snap-to-full-size-then-fade-in-text flash. Exactly matches
+         the parent .site-nav a's own fixed size (above), filling it
+         completely once open. Governs OPENING — held back half a beat
+         behind the parent's spread-apart `top` transition, so "lines pan
+         apart, then the words rise up out of them," not all at once. */
       width: 3.6rem;
       height: 1.3rem;
-    }
-
-    .site-nav.is-menu-open a[aria-current='page'] {
-      text-decoration: none;
-    }
-
-    /* Same spread as the nav's own open top values (0.5rem/3rem/5.5rem
-       from the top of its 7.5rem-tall backing box), just measured from
-       the bottom instead to match the `bottom`-anchored rule above:
-       7.5rem − top − 1.3rem (this open height). */
-    .site-nav.is-menu-open a:nth-child(1) {
-      bottom: 5.7rem;
-    }
-
-    .site-nav.is-menu-open a:nth-child(2) {
-      bottom: 3.2rem;
-    }
-
-    .site-nav.is-menu-open a:nth-child(3) {
-      bottom: 0.7rem;
+      transition:
+        width 0.4s ease 0.3s,
+        height 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
     }
   }
 
