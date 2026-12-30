@@ -273,10 +273,11 @@ const lastRest = lastName?.slice(1) ?? '';
     }
 
     .site-nav.is-menu-open {
-      /* Just enough left of "frames" (the longest of the three) plus its
-         own small padding — was 6rem, wider than any of the words
-         actually needed, leaving visible dead space on the left. */
-      width: 4.5rem;
+      /* Just enough left of "frames" (the longest of the three, measured
+         at ~3.42rem/55px) plus its own small padding and the links'
+         fixed open width below, so the white backing fully covers each
+         label instead of clipping its left edge against page content. */
+      width: 5rem;
       height: 7.5rem;
       padding: 0.5rem 0.6rem;
       background: var(--color-bg);
@@ -284,64 +285,80 @@ const lastRest = lastName?.slice(1) ?? '';
 
     .site-nav a {
       position: absolute;
-      top: 0;
+      /* Anchored by `bottom`, not `top` — that fixed edge is the bar
+         itself (see border-bottom below), so growing `height` extends
+         the box upward from it, revealing the label bottom-first as if
+         rising up out of the line, instead of the box growing downward
+         past where the bar was. */
+      bottom: 0;
       right: 0;
-      display: block;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
       width: 1.5rem;
       height: 2px;
       overflow: hidden;
       white-space: nowrap;
-      text-align: right;
-      color: transparent;
-      background: var(--color-fg);
+      color: var(--color-fg);
       text-transform: lowercase;
-      /* Spreading apart (top) starts immediately and takes longest, so
-         it visibly happens first; revealing each label (width/height/
-         color) is held back half a beat behind it — "lines pan apart,
-         then the words appear on them," not all at once. */
+      /* The label itself is always full color — there's nothing to fade
+         in. What hides it while closed is purely the 2px-tall clipping
+         box (plus border-box sizing, so that height leaves zero room
+         for content); growing that box is the whole reveal, the label
+         clipping up into view bottom-first as it does, sitting on the
+         border-bottom "line" the whole time rather than a filled bar
+         that would otherwise flash solid before the text shows. */
+      border-bottom: 2px solid var(--color-fg);
+      /* Spreading apart (bottom) starts immediately and takes longest,
+         so it visibly happens first; growing each box (width/height) is
+         held back half a beat behind it — "lines pan apart, then the
+         words rise up out of them," not all at once. */
       transition:
-        top 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        bottom 0.7s cubic-bezier(0.22, 1, 0.36, 1),
         width 0.4s ease 0.3s,
-        height 0.3s ease 0.35s,
-        color 0.4s ease 0.35s,
-        background-color 0.3s ease 0.35s;
+        height 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
     }
 
     .site-nav a:nth-child(1) {
-      top: 0;
+      bottom: 14px;
     }
 
     .site-nav a:nth-child(2) {
-      top: 7px;
+      bottom: 7px;
     }
 
     .site-nav a:nth-child(3) {
-      top: 14px;
+      bottom: 0;
     }
 
     .site-nav.is-menu-open a {
-      width: auto;
-      height: auto;
-      right: 0;
-      color: var(--color-fg);
-      background: none;
-      border-bottom: 2px solid var(--color-fg);
+      /* Fixed (not auto) so the growth is an actually-interpolated
+         transition — "auto" can't be tweened, which is what caused the
+         old snap-to-full-size-then-fade-in-text flash. 3.6rem/1.3rem
+         comfortably fits "frames" (~3.42rem/55px), the longest label, at
+         --fs-nav, within the nav's own open width + padding above. */
+      width: 3.6rem;
+      height: 1.3rem;
     }
 
     .site-nav.is-menu-open a[aria-current='page'] {
       text-decoration: none;
     }
 
+    /* Same spread as the nav's own open top values (0.5rem/3rem/5.5rem
+       from the top of its 7.5rem-tall backing box), just measured from
+       the bottom instead to match the `bottom`-anchored rule above:
+       7.5rem − top − 1.3rem (this open height). */
     .site-nav.is-menu-open a:nth-child(1) {
-      top: 0.5rem;
+      bottom: 5.7rem;
     }
 
     .site-nav.is-menu-open a:nth-child(2) {
-      top: 3rem;
+      bottom: 3.2rem;
     }
 
     .site-nav.is-menu-open a:nth-child(3) {
-      top: 5.5rem;
+      bottom: 0.7rem;
     }
   }
 
