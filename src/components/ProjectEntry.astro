@@ -384,6 +384,14 @@ const ratio =
     justify-content: center;
     visibility: hidden;
     z-index: 0;
+    /* Lets .gallery__slide-label size itself off the frame's own
+       rendered width (cqw) rather than a fixed rem value — desktop's
+       frame is wide enough that --fs-meta and a fixed 0.75rem inset
+       already read at the same proportion a baked-in slide title
+       would, but mobile's much narrower frame made that same fixed
+       size read 3x larger relative to the image (see .gallery__frame
+       in the mobile carousel below for its actual width). */
+    container-type: inline-size;
     /* The .gallery__zone buttons handle all hover/click for the gallery
        — frames (and their images) never need to be interactive
        themselves. Set unconditionally, active or not, so the zones'
@@ -781,11 +789,16 @@ const ratio =
      slide's title is (see Full Circle Market's circulation diagram). */
   .gallery__slide-label {
     position: absolute;
-    left: 0.75rem;
-    bottom: 0.75rem;
+    /* Both the inset and the font-size are clamped between a mobile-
+       scale floor and the desktop fixed value (--fs-meta / 0.75rem),
+       scaling linearly via cqw in between — proportional to the
+       frame's own width at every screen size instead of just at one
+       hand-picked breakpoint. */
+    left: clamp(0.35rem, 1.3cqw, 0.75rem);
+    bottom: clamp(0.35rem, 1.3cqw, 0.75rem);
     margin: 0;
     font-family: var(--font-heading);
-    font-size: var(--fs-meta);
+    font-size: clamp(0.55rem, 2.6cqw, var(--fs-meta));
     font-weight: 400;
     text-transform: uppercase;
     letter-spacing: 0.04em;
