@@ -839,5 +839,15 @@ const ratio =
     .project__gallery .gallery__zone {
       display: none;
     }
+
+    /* Full Circle Market's circulation diagram is the one slide whose
+       title isn't baked into the image itself (see .gallery__slide-label
+       above) — at --fs-meta it read noticeably larger than every other
+       slide's (baked-in) title looks at the carousel's narrow mobile
+       width. Position stays the same as desktop; only the size shrinks
+       to match. */
+    .gallery__slide-label {
+      font-size: 0.55rem;
+    }
   }
 </style>
