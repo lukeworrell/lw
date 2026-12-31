@@ -844,10 +844,12 @@ const ratio =
        title isn't baked into the image itself (see .gallery__slide-label
        above) — at --fs-meta it read noticeably larger than every other
        slide's (baked-in) title looks at the carousel's narrow mobile
-       width. Position stays the same as desktop; only the size shrinks
-       to match. */
+       width, and desktop's 0.75rem inset floated well above where a
+       baked-in title actually sits. Shrunk and dropped flush to the
+       bottom edge to match. */
     .gallery__slide-label {
       font-size: 0.3575rem;
+      bottom: 0;
     }
   }
 </style>
